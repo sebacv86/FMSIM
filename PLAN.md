@@ -27,7 +27,7 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 | Paso | Qué incluye | Se aprueba si | Estado |
 |---|---|---|---|
 | 1. Pelota y cancha | Aire, efecto, pique, rodada, arcos, laboratorio | Coincide con datos reales | **Primera versión lista** |
-| 1b. Reglamento base | Líneas, goles, laterales, córners, saques, reloj, árbitro automático | Detecta bien cada caso | Pendiente |
+| 1b. Reglamento base | Líneas, goles, laterales, córners, saques, reloj, árbitro automático | Detecta bien cada caso | **Primera versión lista (rama claude/reglamento).** Faltan faltas, manos, tarjetas y offside |
 | 2. Cuerpo | Masas, articulaciones, choques, rendimiento con 22 | Tiempo real en la PC, sin clipping | **Prototipo listo. Medido en la PC: solo física 1,1 a 1,3 x; con control en Python 0,85 x (no alcanza)** |
 | 3. Moverse | Correr, frenar, girar, caer, levantarse. Requiere alquilar GPU | Se mueve natural sin ayudas | Pendiente |
 | 4. Técnica | Conducir, controlar, pasar, patear, cabecear, con ambos pies | Lo logra solo por contacto | Pendiente |
@@ -36,6 +36,11 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 | 7. Partido completo | 90 minutos, tarjetas, cansancio | Estadísticas de fútbol real | Pendiente |
 
 Antes de pagar GPU en el paso 3 hay que: medir los 22 en la PC, comparar con Jolt si no alcanza, y ver si un modelo público de movimiento sirve como base.
+
+## Excepciones provisorias (pendientes de eliminar)
+
+- **Colocar la pelota para reanudar.** Los jugadores todavía no caminan, así que con el juego detenido el código pone la pelota en su lugar. Está en una sola función (`fmsim/restart.py`, `place_dead_ball`) y falla si la pelota está en juego. Se elimina cuando los jugadores puedan ir a buscarla (paso 3 o 4).
+- **Experimentos de laboratorio** que empujan o lanzan por código: ver B1, B2 y B3 en `BUGS.md`.
 
 ## A decidir por Sebastian
 

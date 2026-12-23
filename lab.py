@@ -67,6 +67,10 @@ def run(make):
                 v.user_scn.ngeom = 0
                 trail(v.user_scn, real[-300:], (1, 0.85, 0.1, 0.8))
                 trail(v.user_scn, ghost[-300:], (1, 0.3, 0.2, 0.5))
+                board = e.referee.scoreboard() if e.referee else None
+            if board:                                   # score, clock, last decision
+                v.set_texts((mujoco.mjtFontScale.mjFONTSCALE_250, mujoco.mjtGridPos.mjGRID_TOPRIGHT,
+                             "Marcador\nDecision\nPelota", "\n".join(board)))
             v.sync()
             time.sleep(max(0.0, 1 / 60 - (time.perf_counter() - tick)))
 
@@ -76,7 +80,9 @@ def main():
     while True:
         if pick is None:
             print("\nLaboratorio de fisica")
-            print("  1 Pique   2 Rodada   3 Tiro libre   4 Travesano   5 Equilibrio   6 22 cuerpos   0 Salir")
+            print("  1 Pique   2 Rodada   3 Tiro libre   4 Travesano   5 Equilibrio   6 22 cuerpos")
+            print("  Reglamento:  7 Gol   8 Lateral   9 Corner   10 Saque de arco   11 Pisa la linea")
+            print("  0 Salir")
             pick = input("> ").strip()
         if pick in ("0", ""):
             return

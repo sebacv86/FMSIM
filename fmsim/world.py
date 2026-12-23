@@ -8,8 +8,15 @@ import numpy as np
 from . import ball as B
 from . import humanoid
 
+# Law 1: the lines belong to the areas they bound, so every distance is taken
+# to the OUTER edge of its line. The pitch is 105 x 68 m including the lines.
+# Goalposts are as wide as the goal line and stand on it.
 LENGTH, WIDTH = 105.0, 68.0
-GOAL_W, GOAL_H, POST_R, NET_DEPTH = 7.32, 2.44, 0.06, 2.0
+LINE_W = 0.12
+GOAL_W, GOAL_H, POST_R, NET_DEPTH = 7.32, 2.44, LINE_W / 2, 2.0
+# Side and top net walls start this far behind the goal line: a ball that
+# touches their front edge has already crossed the line entirely.
+NET_SETBACK = 0.23
 
 
 def contact_params(restitution):
@@ -51,7 +58,7 @@ def _arc(cx, cy, r, a0, a1, n):
 
 
 def _pitch():
-    L, W, t = LENGTH / 2, WIDTH / 2, 0.06
+    L, W, t = LENGTH / 2, WIDTH / 2, LINE_W / 2
     g = [f'<geom name="turf" type="plane" size="{L + 8} {W + 8} 1" rgba="0.23 0.48 0.2 1" '
          f'friction="1.1 0.005 0.0001" solref="0.006 1" solimp="0.95 0.99 0.002" '
          f'contype="1" conaffinity="1"/>']
@@ -60,20 +67,20 @@ def _pitch():
         w = LENGTH / n
         g.append(f'<geom class="paint" type="box" pos="{-L + (i + 0.5) * w:.3f} 0 0.0005" '
                  f'size="{w / 2:.3f} {W} 0.0005" rgba="0.27 0.55 0.23 1"/>')
-    g += [_line(0, s * W, L, t) for s in (1, -1)] + [_line(0, 0, t, W)]
-    g += _arc(0, 0, 9.15, 0, 360, 48) + [_line(0, 0, 0.11, 0.11)]
+    g += [_line(0, s * (W - t), L, t) for s in (1, -1)] + [_line(0, 0, t, W)]
+    g += _arc(0, 0, 9.15 - t, 0, 360, 48) + [_line(0, 0, 0.11, 0.11)]
     arc = math.degrees(math.acos(5.5 / 9.15))
     for s in (1, -1):
-        g.append(_line(s * L, 0, t, W))
+        g.append(_line(s * (L - t), 0, t, W))
         for depth, half in ((16.5, 20.16), (5.5, 9.16)):
-            g.append(_line(s * (L - depth), 0, t, half))
-            g += [_line(s * (L - depth / 2), q * half, depth / 2, t) for q in (1, -1)]
+            g.append(_line(s * (L - depth + t), 0, t, half))
+            g += [_line(s * (L - depth / 2), q * (half - t), depth / 2, t) for q in (1, -1)]
         g.append(_line(s * (L - 11), 0, 0.11, 0.11))
         base = 180 if s > 0 else 0
-        g += _arc(s * (L - 11), 0, 9.15, base - arc, base + arc, 14)
+        g += _arc(s * (L - 11), 0, 9.15 - t, base - arc, base + arc, 14)
         for q in (1, -1):
             a = {(1, 1): 180, (1, -1): 90, (-1, 1): 270, (-1, -1): 0}[(s, q)]
-            g += _arc(s * L, q * W, 1.0, a, a + 90, 5)
+            g += _arc(s * L, q * W, 1.0 - t, a + 6, a + 84, 5)    # stops at the inner edge of the lines
     return "".join(g)
 
 
@@ -81,7 +88,7 @@ def _goals():
     g, net, pairs = [], [], []
     hw, zb = GOAL_W / 2 + POST_R, GOAL_H + POST_R
     for s, n in ((1, "e"), (-1, "w")):
-        x = s * (LENGTH / 2 + POST_R - 0.06)
+        x = s * (LENGTH / 2 - POST_R)                # post axis: centre of the goal line
         for nm, ft in ((f"{n}_post_l", f"{x} {hw} 0 {x} {hw} {zb}"),
                        (f"{n}_post_r", f"{x} {-hw} 0 {x} {-hw} {zb}"),
                        (f"{n}_bar", f"{x} {-hw} {zb} {x} {hw} {zb}")):
@@ -92,10 +99,12 @@ def _goals():
         # Net collision walls sit outside the net line, so nothing shows through.
         T, D = 0.3, NET_DEPTH
         xb = x + s * D
+        front = s * (LENGTH / 2 + NET_SETBACK)
+        xm, hx = (front + xb) / 2, abs(xb - front) / 2
         for nm, p, z in ((f"{n}_net_back", (xb + s * T, 0, zb / 2), (T, hw, zb / 2)),
-                         (f"{n}_net_l", (x + s * D / 2, hw + T, zb / 2), (D / 2 - 0.08, T, zb / 2)),
-                         (f"{n}_net_r", (x + s * D / 2, -hw - T, zb / 2), (D / 2 - 0.08, T, zb / 2)),
-                         (f"{n}_net_top", (x + s * D / 2, 0, zb + T), (D / 2 - 0.08, hw, T))):
+                         (f"{n}_net_l", (xm, hw + T, zb / 2), (hx, T, zb / 2)),
+                         (f"{n}_net_r", (xm, -hw - T, zb / 2), (hx, T, zb / 2)),
+                         (f"{n}_net_top", (xm, 0, zb + T), (hx, hw, T))):
             net.append(f'<geom name="{nm}" type="box" pos="{p[0]} {p[1]} {p[2]}" '
                        f'size="{z[0]} {z[1]} {z[2]}" rgba="0 0 0 0" contype="1" conaffinity="1" '
                        f'solref="0.01 4"/>')
@@ -144,7 +153,7 @@ def _striker():
 def build_xml(players=(), timestep=0.001, striker=True):
     bodies, acts, excl = [], [], []
     for p in players:
-        b, a, e = humanoid.build(**p)
+        b, a, e = humanoid.build(**{k: v for k, v in p.items() if k != "team"})
         bodies.append(b), acts.append(a), excl.append(e)
     goals, pairs = _goals()
     turf = (f'<pair geom1="ball" geom2="turf" condim="6" solref="{_solref(E_TURF)}" solimp="0.99 0.99 0.001" '
@@ -182,6 +191,10 @@ class World:
         self.model = mujoco.MjModel.from_xml_string(build_xml(players, timestep, striker))
         self.data = mujoco.MjData(self.model)
         self.wind, self.air, self.controllers = wind, air, []
+        # Who is who, for the referee: player prefix -> team. The mechanical
+        # boot belongs to whichever team an experiment assigns to it.
+        self.teams = {p.get("prefix", ""): p.get("team") for p in players}
+        self.striker_team = None
         m = self.model
         self.ball_id = m.body("ball").id
         self.bq = m.joint("ball").qposadr[0]

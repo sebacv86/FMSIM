@@ -10,7 +10,9 @@ import numpy as np
 
 from . import ball as B
 from .balance import StandingBalance
-from .world import World
+from .referee import DEAD, Referee
+from .restart import place_dead_ball
+from .world import LENGTH, WIDTH, World
 
 RED, BLUE, GREEN = "0.85 0.15 0.15 1", "0.15 0.3 0.85 1", "0.1 0.65 0.35 1"
 
@@ -24,6 +26,8 @@ class Experiment:
     events: list = field(default_factory=list)       # (time, function(world))
     ghost: World = None                              # same shot without air
     speed: float = 1.0                               # playback speed
+    referee: Referee = None                          # reads the world after every step
+    restart_after: float = None                      # s of stopped play before the ball is put back
     _next: int = 0
 
     def step(self, n=1):
@@ -34,6 +38,11 @@ class Experiment:
             self.world.step()
             if self.ghost:
                 self.ghost.step()
+            r = self.referee
+            if r:
+                r.update()
+                if self.restart_after is not None and r.phase == DEAD and r.since >= self.restart_after:
+                    place_dead_ball(self.world, r)
 
 
 def drop():
@@ -119,4 +128,49 @@ def crowd(n=22, speed=4.0):
                       lambda w: ((0, 0, 0.6), 8.5, 65, -20), [(0.5, charge)], speed=0.7)
 
 
-ALL = {"1": drop, "2": roll, "3": free_kick, "4": crossbar, "5": balance, "6": crowd}
+# --- Laws of the game: one case each. The boot kicks, the referee only watches.
+def _ruled(title, spot, team, shot, camera, duration=4.0, restart_after=1.5, speed=1.0):
+    """Ball at rest on `spot`; the mechanical boot of `team` kicks it at 0.3 s."""
+    w = World()
+    w.striker_team = team
+    w.place_ball((*spot, B.RADIUS))
+    return Experiment(title, w, duration, camera, [(0.3, lambda w: w.aim_striker(**shot))],
+                      speed=speed, referee=Referee(w, start_live=True), restart_after=restart_after)
+
+
+def rule_goal():
+    return _ruled("Reglamento: gol (la pelota entera cruza la linea)", (40, 1.5), "A",
+                  dict(speed=16, pitch_deg=6, low=0.02, yaw_deg=-4),
+                  lambda w: ((48, 0, 1.0), 13, 60, -14), duration=5.0)
+
+
+def rule_throw_in():
+    return _ruled("Reglamento: lateral (sale por el aire)", (10, 28), "A",
+                  dict(speed=13, pitch_deg=20, low=0.05, yaw_deg=70),
+                  lambda w: ((11, 33, 1.0), 12, 20, -14))
+
+
+def rule_corner():
+    return _ruled("Reglamento: corner (la saca el que defiende)", (47, 12), "B",
+                  dict(speed=12, pitch_deg=8, low=0.03, yaw_deg=25),
+                  lambda w: ((50, 15, 1.0), 13, 120, -16), duration=5.0)
+
+
+def rule_goal_kick():
+    return _ruled("Reglamento: saque de arco (pasa por arriba del travesano)", (36, 0), "A",
+                  dict(speed=20, pitch_deg=8, low=0.02, yaw_deg=0),
+                  lambda w: ((48, 0, 1.6), 15, 60, -10), duration=5.0)
+
+
+def rule_on_the_line():
+    """Rolls along the touchline, most of it outside but still over the line: no call."""
+    w = World(striker=False)
+    y = WIDTH / 2 + 0.06
+    w.place_ball((-4, y, B.RADIUS), (3.25, 0, 0), (0, 3.25 / B.RADIUS, 0))
+    return Experiment("Reglamento: pisa la linea sin salir del todo (sigue en juego)", w, 6.0,
+                      lambda w: ((0, WIDTH / 2, 0.1), 5.5, 90, -35),
+                      referee=Referee(w, start_live=True), restart_after=1.5)
+
+
+ALL = {"1": drop, "2": roll, "3": free_kick, "4": crossbar, "5": balance, "6": crowd,
+       "7": rule_goal, "8": rule_throw_in, "9": rule_corner, "10": rule_goal_kick, "11": rule_on_the_line}

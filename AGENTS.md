@@ -43,6 +43,8 @@ create `.venv` on first use.
 | `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
 | `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
 | `fmsim/balance.py` | Hand-written standing balance (temporary) |
+| `fmsim/referee.py` | Automatic referee: reads the simulation, never writes |
+| `fmsim/restart.py` | Temporary: puts a dead ball back on its spot |
 | `fmsim/experiments.py` | Lab experiments, shared by lab, video and tests |
 | `fmsim/draw.py` | Ball trails and light helper for the viewer |
 | `lab.py` | Interactive lab (MuJoCo viewer) |

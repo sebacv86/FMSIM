@@ -12,6 +12,15 @@ Open items only. Move an item to `CHANGELOG.md` when it is fixed.
 - **B3. Charge set by code.** `experiments.crowd` writes player velocities
   directly at 0.5 s. Acceptable only until players move.
 
+## Referee (first version)
+
+- **B5.** Not detected yet: fouls, handball, cards, offside, wrong taker,
+  double touch, goal straight from a throw-in. Reserved in
+  `Referee._offences`; needs moving players.
+- **B6.** No added time, no drop ball, no corner flags.
+- **B7.** If nobody touched the ball before it went out, the restart is a
+  goal kick, or a throw-in for the team defending that half. Arbitrary.
+
 ## Other
 
 - **B4.** `render_video.py` writes still frames to `/tmp/`, which does not

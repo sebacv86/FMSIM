@@ -49,7 +49,10 @@ controller in Python it does not (0.82 to 0.87).
 - Spin decay in the air has no measured source yet.
 - The ball flattens in the physics but is still drawn as a perfect sphere, so
   hard contacts look like overlap for a few milliseconds.
-- The net is a set of damped invisible walls, not cloth.
+- The net is a set of damped invisible walls, not cloth. Its side and top
+  walls start 23 cm behind the goal line, which leaves a slot about one ball
+  wide behind the posts and bar. A ball can only reach it after the referee
+  has already ruled (goal or out), but it can look odd.
 - Joint torque limits are first estimates, not measurements.
 - Friction and turf are uniform across the pitch.
 
