@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 - 2026-12-23 (branch claude/b1-botin, not merged)
+## 0.2.1 - 2026-12-23
 
 - Experiment 5 (balance): the ball no longer appears in mid-air with a set
   velocity. It rests on the turf and the mechanical boot kicks it at the
