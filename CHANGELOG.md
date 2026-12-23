@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 - 2026-12-23 (branch claude/aire, not merged: calibration change)
+## 0.3.0 - 2026-12-23
 
 - Air drag: the drag crisis moves from 7.6 m/s to 12.4 m/s, following full
   size ball measurements instead of a scale model. Balls between about 8 and
