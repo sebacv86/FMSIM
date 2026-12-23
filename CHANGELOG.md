@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 - 2026-12-23
+
+- Players move. `fmsim/gait.py` is a hand-written walking and jogging
+  controller: joint torques only, nothing pushes or holds the player.
+- `fmsim/player.py`: orders on top of it. `go_to(point)`, `kick_to(target)`,
+  `stand()`. The player turns, walks or jogs, stops, gets behind the ball and
+  kicks it with either foot.
+- Lab: experiments 12 (jog between two marks), 13 (walk to the ball and shoot
+  at goal; the referee gives the goal) and 14 (two players pass to each other).
+  The overlay shows what each player is doing.
+- `tune_gait.py` and `tune_kick.py`: the automatic search that found the
+  numbers in `fmsim/gaits.json`.
+- Two new tests (29 in total). Measured results and limits in PHYSICS.md,
+  open defects B10 to B16 in BUGS.md. This is a stand-in until the learned
+  controller of PLAN.md step 3: no real running yet (top speed about 2.5 m/s).
+
 ## 0.3.0 - 2026-12-23
 
 - Air drag: the drag crisis moves from 7.6 m/s to 12.4 m/s, following full
