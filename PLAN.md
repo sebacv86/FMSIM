@@ -1,0 +1,43 @@
+# Plan de FMSIM, simulador de fútbol
+
+Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a Sebastian.
+
+## Reglas de oro
+
+1. **La física manda.** Nada se decide por dado ni se corrige a mano.
+2. **La pelota es libre.** Nunca se pega, se imanta ni se mueve por código. Solo recibe fuerzas.
+3. **Cero ayudas artificiales.** El jugador se mueve solo con la fuerza de sus articulaciones.
+4. **Cero clipping visible.** Se mide en cada versión; hoy el límite es 5 mm entre jugadores.
+5. **Las reglas del fútbol valen desde el inicio**, también en el entrenamiento.
+6. **Sinceridad.** Lo que no se midió se dice. Nada se da por resuelto sin prueba.
+7. **La gráfica va después.** Low poly y simple; la simulación corre sin dibujar.
+
+## Decisiones tomadas
+
+- Física: MuJoCo. Jolt queda como alternativa si no alcanza el rendimiento.
+- Visual: visor de MuJoCo ahora, Godot 4 cuando los jugadores se muevan.
+- Movimiento: entrenado con IA, usando capturas de movimiento como modelo.
+- Táctica: programada, con visión y tiempo de reacción limitados.
+- El partido se simula en vivo en la PC de Sebastian.
+- Atributos de 1 a 99: 1 es el profesional más bajo, 50 el promedio y 99 el más alto. En esta etapa, todos en 50.
+- Uso personal por ahora. Si se vende, se reentrena con capturas licenciadas.
+
+## Pasos
+
+| Paso | Qué incluye | Se aprueba si | Estado |
+|---|---|---|---|
+| 1. Pelota y cancha | Aire, efecto, pique, rodada, arcos, laboratorio | Coincide con datos reales | **Primera versión lista** |
+| 1b. Reglamento base | Líneas, goles, laterales, córners, saques, reloj, árbitro automático | Detecta bien cada caso | Pendiente |
+| 2. Cuerpo | Masas, articulaciones, choques, rendimiento con 22 | Tiempo real en la PC, sin clipping | **Prototipo listo. Medido en la PC: solo física 1,1 a 1,3 x; con control en Python 0,85 x (no alcanza)** |
+| 3. Moverse | Correr, frenar, girar, caer, levantarse. Requiere alquilar GPU | Se mueve natural sin ayudas | Pendiente |
+| 4. Técnica | Conducir, controlar, pasar, patear, cabecear, con ambos pies | Lo logra solo por contacto | Pendiente |
+| 5. Duelos y arquero | 1v1 con faltas y laterales, quite, carga, atajadas | Los choques se ven reales | Pendiente |
+| 6. Equipo | 3v3, 5v5, 11v11, offside, posiciones | Juegan a ganar | Pendiente |
+| 7. Partido completo | 90 minutos, tarjetas, cansancio | Estadísticas de fútbol real | Pendiente |
+
+Antes de pagar GPU en el paso 3 hay que: medir los 22 en la PC, comparar con Jolt si no alcanza, y ver si un modelo público de movimiento sirve como base.
+
+## A decidir por Sebastian
+
+- Presupuesto máximo de GPU.
+- En la etapa 2, cómo se simulan los otros partidos de la liga: motor completo acelerado o modelo estadístico.

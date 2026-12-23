@@ -1,0 +1,27 @@
+# FMSIM: football match simulator, stage 1
+
+Physics-first match engine. MuJoCo solves bodies and contacts; ball
+aerodynamics and turf drag are our own code.
+
+## Run (Windows)
+
+- `laboratorio.bat`: interactive lab. The first run installs the libraries.
+- `medir_rendimiento.bat`: checks whether this PC runs 22 bodies in real time.
+
+Other systems: `pip install -r requirements.txt`, then `python lab.py`,
+`python benchmark.py`, `python -m pytest tests`.
+
+## Layout
+
+| File | Purpose |
+|---|---|
+| `fmsim/ball.py` | Ball constants, drag, Magnus force, grass drag |
+| `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
+| `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
+| `fmsim/balance.py` | Hand-written standing balance (temporary) |
+| `fmsim/experiments.py` | The six lab experiments |
+| `lab.py`, `render_video.py`, `benchmark.py` | Tools |
+| `AGENTS.md` | Working rules for AI agents and full layout |
+| `CHANGELOG.md`, `BUGS.md` | Version history and known defects |
+| `PLAN.md` | Golden rules and roadmap (Spanish) |
+| `PHYSICS.md` | Sources, calibration and known gaps |

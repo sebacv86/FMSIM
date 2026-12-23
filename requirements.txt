@@ -1,0 +1,6 @@
+mujoco==4.2.0
+numpy
+imageio
+imageio-ffmpeg
+opencv-python
+pytest

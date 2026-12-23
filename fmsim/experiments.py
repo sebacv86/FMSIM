@@ -1,0 +1,122 @@
+"""Ready-made experiments shared by the interactive lab, the video and the tests.
+
+Each one sets initial conditions only. After that, physics decides.
+"""
+import math
+from dataclasses import dataclass, field
+from typing import Callable
+
+import numpy as np
+
+from . import ball as B
+from .balance import StandingBalance
+from .world import World
+
+RED, BLUE, GREEN = "0.85 0.15 0.15 1", "0.15 0.3 0.85 1", "0.1 0.65 0.35 1"
+
+
+@dataclass
+class Experiment:
+    title: str
+    world: World
+    duration: float                                  # s
+    camera: Callable                                 # (world) -> lookat, distance, azimuth, elevation
+    events: list = field(default_factory=list)       # (time, function(world))
+    ghost: World = None                              # same shot without air
+    speed: float = 1.0                               # playback speed
+    _next: int = 0
+
+    def step(self, n=1):
+        for _ in range(n):
+            while self._next < len(self.events) and self.world.data.time >= self.events[self._next][0]:
+                self.events[self._next][1](self.world)
+                self._next += 1
+            self.world.step()
+            if self.ghost:
+                self.ghost.step()
+
+
+def drop():
+    w = World(striker=False)
+    w.place_ball((0, 0, 2 + B.RADIUS))
+    return Experiment("Pique: caida desde 2 m (prueba FIFA)", w, 4.0,
+                      lambda w: ((0, 0, 0.9), 4.5, 90, -8))
+
+
+def roll():
+    w = World(striker=False)
+    w.place_ball((-3, 0, B.RADIUS), (3.25, 0, 0), (0, 3.25 / B.RADIUS, 0))
+    return Experiment("Rodada: frena sola por el cesped", w, 6.0,
+                      lambda w: ((0.3, 0, 0.2), 6.5, 90, -18))
+
+
+SHOT = dict(speed=23, pitch_deg=4, low=0.02, yaw_deg=-41, face_deg=22)
+SPOT = (30, 4, B.RADIUS)
+
+
+def free_kick():
+    dx, dy = 52.5 - SPOT[0], -SPOT[1]
+    n = math.hypot(dx, dy)
+    ux, uy = dx / n, dy / n
+    yaw = math.degrees(math.atan2(-uy, -ux))
+    players = [dict(prefix=f"wall{i}_", yaw=yaw, shirt=BLUE,
+                    pos=(SPOT[0] + ux * 9.3 - uy * o, SPOT[1] + uy * 9.3 + ux * o))
+               for i, o in enumerate((-0.93, -0.31, 0.31, 0.93))]
+    players.append(dict(prefix="keeper_", yaw=180, shirt=GREEN, pos=(51.9, 0.6)))
+    w, g = World(players), World(air=False)
+    w.controllers += [StandingBalance(w.model, p["prefix"]) for p in players]
+    for x in (w, g):
+        x.place_ball(SPOT)
+    kick = lambda _: [x.aim_striker(**SHOT) for x in (w, g)]
+    return Experiment("Tiro libre: el efecto nace del contacto con el botin", w, 2.6,
+                      lambda w: ((38, 1.6, 1.0), 14.5, -4, -9), [(0.6, kick)], ghost=g, speed=0.5)
+
+
+def crossbar():
+    w = World()
+    w.place_ball((41.5, 0, 0.11), (24, 0.4, 7.6))
+    return Experiment("Travesano: rebote real", w, 2.2,
+                      lambda w: ((49.5, 0, 1.5), 10, 50, -8), speed=0.5)
+
+
+def _push(impulse, body="p_thorax", direction=(1, 0)):
+    """Shove spread over 0.1 s, standing in for an opponent's shoulder."""
+    def start(w):
+        w.data.xfrc_applied[w.model.body(body).id, :2] = np.array(direction) * impulse / 0.1
+
+    def stop(w):
+        w.data.xfrc_applied[w.model.body(body).id] = 0
+    return start, stop
+
+
+def balance():
+    w = World([dict(prefix="p_", shirt=RED)], striker=False)
+    w.controllers.append(StandingBalance(w.model, "p_"))
+    w.place_ball((8, 5, B.RADIUS))
+    a, b = _push(20), _push(45)
+    shot = lambda w: w.place_ball((6, 0.02, 1.25), (-14, 0, 0.6))
+    return Experiment("Equilibrio con sus propias articulaciones", w, 8.0,
+                      lambda w: ((0.3, 0, 0.95), 5.2, 115, -8),
+                      [(1.0, a[0]), (1.1, a[1]), (3.2, shot), (5.6, b[0]), (5.7, b[1])])
+
+
+def crowd(n=22, speed=4.0):
+    """Two lines of players thrown at each other: the worst case for contacts."""
+    half, players = n // 2, []
+    for i in range(n):
+        side = 1 if i < half else -1
+        players.append(dict(prefix=f"p{i}_", pos=(-side * 0.55, (i % half - (half - 1) / 2) * 0.6),
+                            yaw=0 if side > 0 else 180, shirt=RED if side > 0 else BLUE))
+    w = World(players, striker=False)
+    w.controllers += [StandingBalance(w.model, p["prefix"]) for p in players]
+    w.place_ball((0, 0, 0.6))
+
+    def charge(w):
+        for i in range(n):
+            v = w.model.joint(f"p{i}_root").dofadr[0]
+            w.data.qvel[v:v + 2] = [speed if i < half else -speed, 0.4 * (-1) ** i]
+    return Experiment("22 cuerpos chocando", w, 4.0,
+                      lambda w: ((0, 0, 0.6), 8.5, 65, -20), [(0.5, charge)], speed=0.7)
+
+
+ALL = {"1": drop, "2": roll, "3": free_kick, "4": crossbar, "5": balance, "6": crowd}

@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# videos and archives
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.gif
+*.zip
+*.7z
+*.rar
+
+# local tool state
+.claude/settings.local.json
