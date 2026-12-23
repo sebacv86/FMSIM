@@ -24,5 +24,7 @@ Open items only. Move an item to `CHANGELOG.md` when it is fixed.
 
 ## Performance
 
-- **B9.** Real-time margin with 22 bodies is thin (1.1 to 1.4 x on one core).
-  A learned controller will cost more than the current one. See PHYSICS.md.
+- **B9.** 22 players all colliding, with control, run at about 0.95 x on one
+  thread and 1.0 to 1.2 x on four: not reliably real time. Spread out is fine
+  (1.3 x or more). A learned controller will cost more than the current one.
+  Measurements were taken on a busy PC and are noisy. See PHYSICS.md.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.3 - 2026-12-23 (branch claude/solver, not merged)
+
+- `World(threads=n)` / `World.use_threads(n)`: MuJoCo worker threads. Same
+  results bit for bit, 0 to 25 % faster with 22 players. The lab uses 4.
+- Benchmark: adds the worst case with control and compares 1 and 4 threads.
+- Lab: advances by real elapsed time. Before, a slow frame (goal net in view,
+  22 players) made the whole experiment run in slow motion.
+
 ## 0.2.2 - 2026-12-23
 
 - Standing balance: one controller drives all players and reads the state once

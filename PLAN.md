@@ -28,7 +28,7 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 |---|---|---|---|
 | 1. Pelota y cancha | Aire, efecto, pique, rodada, arcos, laboratorio | Coincide con datos reales | **Primera versión lista** |
 | 1b. Reglamento base | Líneas, goles, laterales, córners, saques, reloj, árbitro automático | Detecta bien cada caso | **Primera versión lista.** Faltan faltas, manos, tarjetas y offside |
-| 2. Cuerpo | Masas, articulaciones, choques, rendimiento con 22 | Tiempo real en la PC, sin clipping | **Prototipo listo. Medido en la PC: 1,1 a 1,4 x tiempo real, también con el control de equilibrio (1,2 x). Margen chico** |
+| 2. Cuerpo | Masas, articulaciones, choques, rendimiento con 22 | Tiempo real en la PC, sin clipping | **Prototipo listo. Medido en la PC: repartidos 1,3 a 1,5 x con control; los 22 chocando con control, justo en 1,0 x (no alcanza siempre)** |
 | 3. Moverse | Correr, frenar, girar, caer, levantarse. Requiere alquilar GPU | Se mueve natural sin ayudas | Pendiente |
 | 4. Técnica | Conducir, controlar, pasar, patear, cabecear, con ambos pies | Lo logra solo por contacto | Pendiente |
 | 5. Duelos y arquero | 1v1 con faltas y laterales, quite, carga, atajadas | Los choques se ven reales | Pendiente |

@@ -187,9 +187,10 @@ def build_xml(players=(), timestep=0.001, striker=True):
 class World:
     """Owns the MuJoCo model. The ball only ever receives forces."""
 
-    def __init__(self, players=(), timestep=0.001, wind=(0, 0, 0), striker=True, air=True):
+    def __init__(self, players=(), timestep=0.001, wind=(0, 0, 0), striker=True, air=True, threads=0):
         self.model = mujoco.MjModel.from_xml_string(build_xml(players, timestep, striker))
         self.data = mujoco.MjData(self.model)
+        self.use_threads(threads)
         self.wind, self.air, self.controllers = wind, air, []
         # Who is who, for the referee: player prefix -> team. The mechanical
         # boot belongs to whichever team an experiment assigns to it.
@@ -203,6 +204,15 @@ class World:
         if striker:
             self.sq, self.sv = m.joint("striker").qposadr[0], m.joint("striker").dofadr[0]
         mujoco.mj_forward(m, self.data)
+
+    def use_threads(self, n):
+        """Let MuJoCo spread each step over n worker threads (0 = single thread).
+
+        Players that do not touch are solved independently, so this changes
+        speed only: results are bit-identical to the single-thread run.
+        """
+        if n:
+            mujoco.mju_threadpool(self.data, n)
 
     # --- set-up only: initial conditions of an experiment ---------------
     def place_ball(self, pos, vel=(0, 0, 0), spin=(0, 0, 0)):

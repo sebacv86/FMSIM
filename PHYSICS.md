@@ -52,8 +52,21 @@ same results bit for bit). CPU load before the runs about 23 %.
 | 22 spread out, physics + Python control | 1.21 | 1.26 | 1.21 |
 | 22 colliding at once (worst case), physics only | 1.14 | 1.12 | 1.14 |
 
-Now real time in all three cases, but the margin is thin: 12 to 14 % in the
-worst case, with physics on one core and no learned controller yet.
+Same machine and date, version 0.2.3. The benchmark now also times the worst
+case with control, and each case with 1 and with 4 MuJoCo worker threads
+(`World(threads=4)`; results are bit-identical to 1 thread). CPU load before
+the runs about 23 %, and the numbers moved a lot between runs.
+
+| Case | 1 thread (runs 1, 2, 3) | 4 threads (runs 1, 2, 3) |
+|---|---|---|
+| 22 spread out, physics only | 1.37, 1.27, 1.33 | 1.72, 1.48, 1.31 |
+| 22 spread out, physics + control | 1.23, 1.30, 1.28 | 1.55, 1.34, 1.31 |
+| 22 colliding, physics only | 1.10, 0.95, 1.03 | 1.35, 1.26, 1.26 |
+| 22 colliding, physics + control | 0.98, 0.93, 0.94 | 1.18, 0.94, 1.02 |
+
+Reading: spread out is real time with margin. The worst case with control is
+NOT reliably real time: just under 1.0 on one thread, about 1.0 to 1.2 with
+four. Threads help 0 to 25 %. Repeat on an idle PC before trusting any of it.
 
 ## Known gaps
 

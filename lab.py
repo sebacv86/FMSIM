@@ -18,6 +18,7 @@ from fmsim import experiments as X
 from fmsim.draw import sun_over, trail
 
 SPACE, ENTER, RIGHT, DOWN, UP = 32, 257, 262, 264, 265
+THREADS = 4
 
 
 def run(make):
@@ -34,6 +35,7 @@ def run(make):
             state["speed"] = min(2.0, max(0.05, state["speed"] * (0.5 if k == DOWN else 2.0)))
 
     e = make()
+    e.world.use_threads(THREADS)        # the window keeps this data across restarts
     state["speed"] = e.speed
     model, data = e.world.model, e.world.data
     print(f"\n{e.title}\nESPACIO pausa | ENTER reinicia | FLECHA DERECHA avanza | ABAJO/ARRIBA velocidad")
@@ -42,8 +44,13 @@ def run(make):
         v.cam.lookat[:] = look
         sun_over(model, data, look)
         real, ghost, pushed = [], [], 0
+        owed, tick = 0.0, time.perf_counter()
         while v.is_running():
-            tick = time.perf_counter()
+            # Advance by the real time that passed, so a slow frame does not
+            # turn into slow motion. Capped: a long stall is not caught up.
+            now = time.perf_counter()
+            owed += min(now - tick, 0.05) * state["speed"]
+            tick = now
             with v.lock():
                 if state["restart"]:
                     # Rebuild, then reuse the model and data the window already shows.
@@ -57,7 +64,8 @@ def run(make):
                 if pushed:                              # push with the mouse
                     mujoco.mjv_applyPerturbForce(model, data, v.perturb)
                 dt = model.opt.timestep
-                n = state["advance"] if state["pause"] else max(1, round(state["speed"] / 60 / dt))
+                n = state["advance"] if state["pause"] else int(owed / dt)
+                owed = 0.0 if state["pause"] else owed - n * dt
                 state["advance"] = 0
                 e.step(n)
                 if n:

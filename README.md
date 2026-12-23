@@ -6,7 +6,8 @@ aerodynamics and turf drag are our own code.
 ## Run (Windows)
 
 - `laboratorio.bat`: interactive lab. The first run installs the libraries.
-- `medir_rendimiento.bat`: checks whether this PC runs 22 bodies in real time.
+- `medir_rendimiento.bat`: checks whether this PC runs 22 bodies in real time,
+  with 1 and with 4 threads. Close everything else first.
 
 Other systems: `pip install -r requirements.txt`, then `python lab.py`,
 `python benchmark.py`, `python -m pytest tests`.
