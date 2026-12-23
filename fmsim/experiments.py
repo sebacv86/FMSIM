@@ -99,14 +99,15 @@ def _push(impulse, body="p_thorax", direction=(1, 0)):
 
 
 def balance():
-    w = World([dict(prefix="p_", shirt=RED)], striker=False)
+    w = World([dict(prefix="p_", shirt=RED)])
     w.controllers.append(StandingBalance(w.model, "p_"))
-    w.place_ball((8, 5, B.RADIUS))
+    w.place_ball((6, 0.02, B.RADIUS))               # at rest until the boot kicks it
     a, b = _push(20), _push(45)
-    shot = lambda w: w.place_ball((6, 0.02, 1.25), (-14, 0, 0.6))
+    # Arrives at hip height at about 13 m/s, like a firm pass struck from 6 m.
+    shot = lambda w: w.aim_striker(11.5, pitch_deg=5, low=0.02, yaw_deg=180)
     return Experiment("Equilibrio con sus propias articulaciones", w, 8.0,
                       lambda w: ((0.3, 0, 0.95), 5.2, 115, -8),
-                      [(1.0, a[0]), (1.1, a[1]), (3.2, shot), (5.6, b[0]), (5.7, b[1])])
+                      [(1.0, a[0]), (1.1, a[1]), (3.15, shot), (5.6, b[0]), (5.7, b[1])])
 
 
 def crowd(n=22, speed=4.0):

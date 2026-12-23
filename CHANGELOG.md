@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-12-23 (branch claude/b1-botin, not merged)
+
+- Experiment 5 (balance): the ball no longer appears in mid-air with a set
+  velocity. It rests on the turf and the mechanical boot kicks it at the
+  player. Fixes B1.
+
 ## 0.2.0 - 2026-12-23
 
 - Pitch geometry follows Law 1: every line lies inside the area it bounds,
