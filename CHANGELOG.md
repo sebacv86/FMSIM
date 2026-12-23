@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.3 - 2026-12-23 (branch claude/solver, not merged)
+## 0.2.3 - 2026-12-23
 
 - `World(threads=n)` / `World.use_threads(n)`: MuJoCo worker threads. Same
   results bit for bit, 0 to 25 % faster with 22 players. The lab uses 4.
