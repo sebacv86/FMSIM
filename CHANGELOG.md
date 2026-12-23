@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2 - 2026-12-23 (branch claude/rendimiento, not merged)
+## 0.2.2 - 2026-12-23
 
 - Standing balance: one controller drives all players and reads the state once
   per step. Results are bit-identical; 22 players with control went from 0.85 x
