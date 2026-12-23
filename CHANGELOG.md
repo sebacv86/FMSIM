@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - 2026-12-23 (branch claude/reglamento, not merged)
+## 0.2.0 - 2026-12-23
 
 - Pitch geometry follows Law 1: every line lies inside the area it bounds,
   outer edge on the 105 x 68 m limit. Goalposts stand on the goal line and are
