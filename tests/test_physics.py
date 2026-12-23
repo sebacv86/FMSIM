@@ -85,6 +85,14 @@ def test_curl_direction_and_drag():
     assert none[0] < 25 * 0.8                      # drag slows it down
 
 
+def test_drag_crisis_where_full_size_balls_have_it():
+    # Asai et al. 2007 as plotted by Goff & Carre 2012: high drag up to about
+    # 10 m/s, low from about 15 m/s. Goff & Carre measured 0.17 at 15.6-19.3 m/s.
+    assert B.drag_coefficient(9) > 0.45
+    assert 0.25 < B.drag_coefficient(12.4) < 0.45
+    assert 0.15 <= B.drag_coefficient(16) <= 0.22
+
+
 def test_no_energy_from_nothing():
     w = World(striker=False)
     w.place_ball((0, 0, 3), (6, 2, 0), (10, -20, 15))

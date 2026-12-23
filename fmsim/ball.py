@@ -22,9 +22,18 @@ GRASS_DRAG = 0.15       # N s/m at full immersion, tuned to the FIFA turf tests
 SPIN_DECAY = 0.02       # dimensionless; NOT backed by a measurement yet
 
 
+# Drag crisis of a full-size 32-panel ball: wind tunnel curve of Asai et al.
+# (2007) as fitted and plotted by Goff & Carre (2012, fig. 5). The 1/3 scale
+# model of Carre et al. (2005) put it at 6 to 9 m/s; real balls say 10 to 15.
+CRISIS_SPEED, CRISIS_WIDTH = 12.4, 0.75     # m/s
+# Spin lift fades out below this speed. Kept where the spinning-ball data of
+# Carre et al. (2005) puts it: spin triggers turbulence earlier than no spin.
+LIFT_ONSET_SPEED, LIFT_ONSET_WIDTH = 7.6, 0.5
+
+
 def drag_coefficient(speed):
-    """0.5 below the drag crisis, about 0.2 above it (Carre et al.)."""
-    return 0.20 + 0.30 / (1.0 + math.exp((speed - 7.6) / 0.5))
+    """0.5 below the drag crisis, about 0.2 above it."""
+    return 0.20 + 0.30 / (1.0 + math.exp((speed - CRISIS_SPEED) / CRISIS_WIDTH))
 
 
 def lift_coefficient(speed, spin_parameter):
@@ -33,7 +42,7 @@ def lift_coefficient(speed, spin_parameter):
     The reverse Magnus effect seen below the drag crisis is not modelled:
     lift simply fades out there.
     """
-    turbulent = 1.0 / (1.0 + math.exp(-(speed - 7.6) / 0.5))
+    turbulent = 1.0 / (1.0 + math.exp(-(speed - LIFT_ONSET_SPEED) / LIFT_ONSET_WIDTH))
     return 0.35 * (1.0 - math.exp(-spin_parameter / 0.175)) * turbulent
 
 

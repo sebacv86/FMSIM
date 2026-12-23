@@ -19,10 +19,33 @@ Contact time was not tuned: stiffness comes from ball pressure (0.8 bar).
 
 ## Aerodynamics
 
-- Drag: 0.5 below about 6 m/s, 0.2 above about 9 m/s [4].
+- Drag: 0.5 below about 10 m/s, 0.2 above about 15 m/s, centred on 12.4 m/s.
+  This is the wind tunnel curve for a full-size 32-panel ball [6] as fitted
+  and plotted in [5] (fig. 5). Up to version 0.2.3 the drop sat at 6 to 9 m/s,
+  from [4], which measured a 66 mm scale model and a 140 mm mini ball. Full
+  size evidence agrees on the later drop: [5] takes drag as constant only
+  above about 14 m/s and measured 0.17 from trajectories at 15.6 to 19.3 m/s.
+- The end values stay at 0.5 and 0.2: [4] gives 0.5 and 0.2 to 0.22, [5] and
+  [6] about 0.46 and 0.17. Modern balls differ from each other by this much.
 - Magnus: 0.32 at spin parameter 0.43 [4], 0.35 at 0.5 [5].
-- Source [5] places the drag crisis near 14 m/s for its balls, not 6-9 m/s.
-  We follow [4]. This matters for slow passes and should be revisited.
+- Spin lift still fades out below about 7.6 m/s, not at the new drag crisis:
+  [5] (fig. 3b) measured lift 0.36 at about 10 m/s with spin parameter 1.0.
+  How lift behaves between 7 and 12 m/s at low spin is not settled by these
+  sources.
+
+Effect of moving the drag crisis (same launch, before -> after):
+
+| Launch | Total distance | Time to 20 m |
+|---|---|---|
+| Ground pass, 10 m/s | 29.8 -> 27.5 m | 2.90 -> 3.26 s |
+| Ground pass, 12 m/s | 38.9 -> 34.3 m | 2.12 -> 2.37 s |
+| Ground pass, 15 m/s | 55.9 -> 47.5 m | 1.56 -> 1.61 s |
+| Lofted, 14 m/s at 25 degrees | 34.5 -> 31.7 m | 2.22 -> 2.58 s |
+| Lofted, 20 m/s at 30 degrees | 56.4 -> 54.9 m | 1.30 -> 1.30 s |
+| Long ball, 28 m/s at 35 degrees | 80.1 -> 78.7 m | 0.99 -> 0.99 s |
+
+Not checked against data: whether a 15 m/s ground pass really rolls 47 m.
+That depends on the turf fit (FIFA roll test), not on the air.
 
 ## Benchmark (22 bodies, single core, 1000 steps per second)
 
@@ -86,5 +109,8 @@ four. Threads help 0 to 25 %. Repeat on an idle PC before trusting any of it.
 1. FIFA Quality Programme for Football Turf, Handbook of Requirements, 2015.
 2. FIFA Quality Programme for Footballs, Testing Manual, 2018.
 3. Shinkai et al., ball impact in instep kicking, PubMed 19276844.
-4. Carre et al., https://eprints.whiterose.ac.uk/11156/1/paper_2.pdf
-5. Goff et al., https://eprints.whiterose.ac.uk/id/eprint/98035/
+4. Carre, Goodwill and Haake 2005 (scale models),
+   https://eprints.whiterose.ac.uk/11156/1/paper_2.pdf
+5. Goff and Carre 2012, https://eprints.whiterose.ac.uk/id/eprint/98035/
+6. Asai et al., Fundamental aerodynamics of the soccer ball, Sports
+   Engineering 10, 2007. Read only through the curve reproduced in [5].

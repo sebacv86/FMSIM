@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 - 2026-12-23 (branch claude/aire, not merged: calibration change)
+
+- Air drag: the drag crisis moves from 7.6 m/s to 12.4 m/s, following full
+  size ball measurements instead of a scale model. Balls between about 8 and
+  15 m/s now slow down more: medium passes travel 8 to 15 % less. Fast shots
+  and slow rolls are unchanged. Sources and before/after table in PHYSICS.md.
+- One new test for the drag curve (27 in total).
+
 ## 0.2.3 - 2026-12-23
 
 - `World(threads=n)` / `World.use_threads(n)`: MuJoCo worker threads. Same
