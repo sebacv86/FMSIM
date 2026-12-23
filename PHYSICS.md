@@ -43,6 +43,18 @@ Caveat: the PC was not idle. Total CPU load just before the runs was about
 Physics alone runs in real time with little margin. With the standing
 controller in Python it does not (0.82 to 0.87).
 
+Same machine and date, version 0.2.2 (one balance controller for all players,
+same results bit for bit). CPU load before the runs about 23 %.
+
+| Case | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| 22 spread out, physics only | 1.37 | 1.38 | 1.35 |
+| 22 spread out, physics + Python control | 1.21 | 1.26 | 1.21 |
+| 22 colliding at once (worst case), physics only | 1.14 | 1.12 | 1.14 |
+
+Now real time in all three cases, but the margin is thin: 12 to 14 % in the
+worst case, with physics on one core and no learned controller yet.
+
 ## Known gaps
 
 - No knuckleball and no reverse Magnus effect at low speed.

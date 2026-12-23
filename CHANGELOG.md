@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 - 2026-12-23 (branch claude/rendimiento, not merged)
+
+- Standing balance: one controller drives all players and reads the state once
+  per step. Results are bit-identical; 22 players with control went from 0.85 x
+  to 1.2 x real time on the Ryzen 7 3700X.
+- `render_video.py` writes its still frames to the system temp folder, so it
+  also works on Windows (B4).
+
 ## 0.2.1 - 2026-12-23
 
 - Experiment 5 (balance): the ball no longer appears in mid-air with a set

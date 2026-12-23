@@ -22,7 +22,7 @@ Open items only. Move an item to `CHANGELOG.md` when it is fixed.
 - **B7.** If nobody touched the ball before it went out, the restart is a
   goal kick, or a throw-in for the team defending that half. Arbitrary.
 
-## Other
+## Performance
 
-- **B4.** `render_video.py` writes still frames to `/tmp/`, which does not
-  exist on Windows. Video output itself is unaffected.
+- **B9.** Real-time margin with 22 bodies is thin (1.1 to 1.4 x on one core).
+  A learned controller will cost more than the current one. See PHYSICS.md.

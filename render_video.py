@@ -1,5 +1,7 @@
 """Render every experiment to an mp4. Usage: python render_video.py [out.mp4]"""
 import sys
+import tempfile
+from pathlib import Path
 
 import cv2
 import imageio
@@ -38,7 +40,7 @@ def render(make, writer, still=None):
                         0.65, (255, 210, 90), 1, cv2.LINE_AA)
         writer.append_data(img)
         if still and frame in still:
-            cv2.imwrite(f"/tmp/{make.__name__}_{frame}.jpg", img[:, :, ::-1])
+            cv2.imwrite(str(Path(tempfile.gettempdir()) / f"{make.__name__}_{frame}.jpg"), img[:, :, ::-1])
         frame += 1
     r.close()
     print(make.__name__, frame, "frames", flush=True)

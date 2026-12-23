@@ -9,7 +9,7 @@ from fmsim.world import World
 
 
 def measure(label, world, seconds, controllers):
-    """Time only the C physics unless `controllers` is set (they are still Python)."""
+    """Time only the C physics unless `controllers` is set (they run in Python)."""
     n = int(seconds / world.model.opt.timestep)
     t = time.perf_counter()
     if controllers:
@@ -25,7 +25,7 @@ def spread():
     """22 players standing in match-like positions, several metres apart."""
     players = [dict(prefix=f"p{i}_", pos=(-36 + 12 * (i % 7), -18 + 11 * (i // 7))) for i in range(22)]
     w = World(players, striker=False)
-    w.controllers += [StandingBalance(w.model, p["prefix"]) for p in players]
+    w.controllers.append(StandingBalance(w.model, [p["prefix"] for p in players]))
     w.step(300)
     return w
 

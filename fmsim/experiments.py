@@ -73,7 +73,7 @@ def free_kick():
                for i, o in enumerate((-0.93, -0.31, 0.31, 0.93))]
     players.append(dict(prefix="keeper_", yaw=180, shirt=GREEN, pos=(51.9, 0.6)))
     w, g = World(players), World(air=False)
-    w.controllers += [StandingBalance(w.model, p["prefix"]) for p in players]
+    w.controllers.append(StandingBalance(w.model, [p["prefix"] for p in players]))
     for x in (w, g):
         x.place_ball(SPOT)
     kick = lambda _: [x.aim_striker(**SHOT) for x in (w, g)]
@@ -118,7 +118,7 @@ def crowd(n=22, speed=4.0):
         players.append(dict(prefix=f"p{i}_", pos=(-side * 0.55, (i % half - (half - 1) / 2) * 0.6),
                             yaw=0 if side > 0 else 180, shirt=RED if side > 0 else BLUE))
     w = World(players, striker=False)
-    w.controllers += [StandingBalance(w.model, p["prefix"]) for p in players]
+    w.controllers.append(StandingBalance(w.model, [p["prefix"] for p in players]))
     w.place_ball((0, 0, 0.6))
 
     def charge(w):
