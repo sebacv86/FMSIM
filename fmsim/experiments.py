@@ -10,6 +10,7 @@ import numpy as np
 
 from . import ball as B
 from .balance import StandingBalance
+from .player import Player
 from .referee import DEAD, Referee
 from .restart import place_dead_ball
 from .world import LENGTH, WIDTH, World
@@ -28,6 +29,8 @@ class Experiment:
     speed: float = 1.0                               # playback speed
     referee: Referee = None                          # reads the world after every step
     restart_after: float = None                      # s of stopped play before the ball is put back
+    players: list = field(default_factory=list)      # Player objects, for the lab overlay
+    director: Callable = None                        # (experiment) -> None, every step: gives the orders
     _next: int = 0
 
     def step(self, n=1):
@@ -35,6 +38,8 @@ class Experiment:
             while self._next < len(self.events) and self.world.data.time >= self.events[self._next][0]:
                 self.events[self._next][1](self.world)
                 self._next += 1
+            if self.director:
+                self.director(self)
             self.world.step()
             if self.ghost:
                 self.ghost.step()
@@ -173,5 +178,58 @@ def rule_on_the_line():
                       referee=Referee(w, start_live=True), restart_after=1.5)
 
 
+# --- Moving players. Orders only: every motion comes from joint torques. ------
+def run_laps():
+    """One player runs between two marks, turning round at each."""
+    w = World([dict(prefix="p_", team="A", pos=(-12, 0), shirt=RED)], striker=False)
+    w.place_ball((0, 6, B.RADIUS))
+    p = Player(w, "p_")
+    marks, state = [(12.0, 0.0), (-12.0, 0.0)], {"i": 0}
+
+    def director(e):
+        if not p.busy and not p.fallen:
+            p.go_to(marks[state["i"] % 2])
+            state["i"] += 1
+    return Experiment("Movimiento: correr, frenar y dar la vuelta", w, 40.0,
+                      lambda w: ((0, 0, 0.9), 22, 90, -14), players=[p], director=director)
+
+
+def shoot():
+    """A player walks to the ball and kicks it at the east goal."""
+    w = World([dict(prefix="p_", team="A", pos=(40, 1.2), shirt=RED)], striker=False)
+    w.place_ball((45, 0.5, B.RADIUS))
+    p = Player(w, "p_")
+    state = {"sent": False}
+
+    def director(e):
+        if not state["sent"] and w.data.time > 0.3:
+            p.kick_to((LENGTH / 2 + 1, 0))
+            state["sent"] = True
+    return Experiment("Movimiento: ir a la pelota y patear al arco", w, 22.0,
+                      lambda w: ((46, 1, 1.0), 13, 35, -14), players=[p], director=director,
+                      referee=Referee(w, start_live=True))
+
+
+def passing():
+    """Two players pass the ball to each other. Whoever is nearer to a slow ball plays it."""
+    w = World([dict(prefix="a_", team="A", pos=(-8, 0), shirt=RED),
+               dict(prefix="b_", team="B", pos=(8, 0), yaw=180, shirt=BLUE)], striker=False)
+    w.place_ball((-6.6, 0.3, B.RADIUS))
+    a, b = Player(w, "a_"), Player(w, "b_")
+    home = {a: np.array([-8.0, 0.0]), b: np.array([8.0, 0.0])}
+
+    def director(e):
+        ball = w.ball_pos[:2]
+        if float(np.hypot(*w.ball_vel[:2])) > 1.0 or a.task == "kick" or b.task == "kick":
+            return
+        near, far = (a, b) if np.hypot(*(ball - a.pos)) <= np.hypot(*(ball - b.pos)) else (b, a)
+        if not near.fallen:
+            near.kick_to(far.pos if not far.fallen else home[far])
+    return Experiment("Movimiento: pases entre dos jugadores", w, 90.0,
+                      lambda w: ((0, 0, 0.9), 22, 90, -20), players=[a, b], director=director,
+                      referee=Referee(w, start_live=True))
+
+
 ALL = {"1": drop, "2": roll, "3": free_kick, "4": crossbar, "5": balance, "6": crowd,
-       "7": rule_goal, "8": rule_throw_in, "9": rule_corner, "10": rule_goal_kick, "11": rule_on_the_line}
+       "7": rule_goal, "8": rule_throw_in, "9": rule_corner, "10": rule_goal_kick, "11": rule_on_the_line,
+       "12": run_laps, "13": shoot, "14": passing}

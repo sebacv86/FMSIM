@@ -20,10 +20,11 @@ Other systems: `pip install -r requirements.txt`, then `python lab.py`,
 | `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
 | `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
 | `fmsim/balance.py` | Hand-written standing balance (temporary) |
+| `fmsim/gait.py`, `fmsim/player.py`, `fmsim/gaits.json` | Hand-written walking, jogging and kicking (temporary) |
 | `fmsim/referee.py` | Automatic referee: reads the simulation, never writes |
 | `fmsim/restart.py` | Temporary: puts a dead ball back on its spot |
-| `fmsim/experiments.py` | Lab experiments: six physics, five laws of the game |
-| `lab.py`, `render_video.py`, `benchmark.py` | Tools |
+| `fmsim/experiments.py` | Lab experiments: six physics, five laws of the game, three movement |
+| `lab.py`, `render_video.py`, `benchmark.py`, `tune_gait.py`, `tune_kick.py` | Tools |
 | `AGENTS.md` | Working rules for AI agents and full layout |
 | `CHANGELOG.md`, `BUGS.md` | Version history and known defects |
 | `PLAN.md` | Golden rules and roadmap (Spanish) |

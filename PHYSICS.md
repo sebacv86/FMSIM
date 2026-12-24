@@ -91,6 +91,29 @@ Reading: spread out is real time with margin. The worst case with control is
 NOT reliably real time: just under 1.0 on one thread, about 1.0 to 1.2 with
 four. Threads help 0 to 25 %. Repeat on an idle PC before trusting any of it.
 
+## Movement (hand-written controller, version 0.4.0)
+
+Method: a finite-state walking controller in the style of SIMBICON [7]. Every
+joint is driven through its own actuator, so the peak torques of
+`humanoid.py` apply. No external force acts on a player (checked by a test).
+The numbers in `fmsim/gaits.json` come from a cross-entropy search
+(`tune_gait.py`, `tune_kick.py`) that runs the simulation on random courses.
+No physical constant was changed for it.
+
+Measured on one player alone, 28 runs each, different distances and directions:
+
+| Check | Result |
+|---|---|
+| Go to a point 5 to 23 m away and stop, walking (up to 1.3 m/s) | 28 of 28 arrive, 0 falls |
+| Same, jogging | 28 of 28 arrive, 0 falls, top speed 2.2 m/s (2.5 on a long straight) |
+| Walk to a ball 1.5 to 6 m away and kick it at a random target | 28 of 28 clean kicks, 0 falls |
+| Ball speed off the foot | 10.0 m/s on average, from 4.3 to 22.3 |
+| Direction error | 3 degrees on average, all under 20 |
+| Time from the order to the kick | 15 s on average |
+
+Not measured: players pushing each other while moving, uneven starts, tired
+players, flight phase. At 2.5 m/s this is a jog, not running.
+
 ## Known gaps
 
 - No knuckleball and no reverse Magnus effect at low speed.
@@ -114,3 +137,6 @@ four. Threads help 0 to 25 %. Repeat on an idle PC before trusting any of it.
 5. Goff and Carre 2012, https://eprints.whiterose.ac.uk/id/eprint/98035/
 6. Asai et al., Fundamental aerodynamics of the soccer ball, Sports
    Engineering 10, 2007. Read only through the curve reproduced in [5].
+7. Yin, Loken and van de Panne, SIMBICON: Simple Biped Locomotion Control,
+   ACM Transactions on Graphics 26(3), 2007. Method only, written from memory
+   of the paper; no code was copied.

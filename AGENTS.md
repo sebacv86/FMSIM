@@ -43,6 +43,9 @@ create `.venv` on first use.
 | `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
 | `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
 | `fmsim/balance.py` | Hand-written standing balance (temporary) |
+| `fmsim/gait.py` | Hand-written walking, jogging and kicking controller (temporary) |
+| `fmsim/player.py` | Motor skills on top of the gait: go to a point, turn, kick at a target |
+| `fmsim/gaits.json` | Tuned numbers for the gait and the kick (written by the tuners) |
 | `fmsim/referee.py` | Automatic referee: reads the simulation, never writes |
 | `fmsim/restart.py` | Temporary: puts a dead ball back on its spot |
 | `fmsim/experiments.py` | Lab experiments, shared by lab, video and tests |
@@ -50,6 +53,7 @@ create `.venv` on first use.
 | `lab.py` | Interactive lab (MuJoCo viewer) |
 | `render_video.py` | Renders every experiment to an mp4 |
 | `benchmark.py` | Real-time check with 22 bodies |
+| `tune_gait.py`, `tune_kick.py` | Automatic search for the numbers in `gaits.json` (slow, not a test) |
 | `tests/` | Acceptance tests (pytest) |
 | `PLAN.md` | Golden rules and roadmap (Spanish) |
 | `PHYSICS.md` | Sources, calibration, benchmark results, known gaps |
