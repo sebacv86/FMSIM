@@ -136,7 +136,9 @@ class Athlete:
         want_v, face, hold = (0.0, 0.0), None, None
         if self.kick is not None:
             k = self.kick                           # lean into the ball over the planted foot
-            hold = k["spot"] + k["u"] * KICK["step_in"] * min(1.0, k["t"] / KICK["back_time"])
+            lean = KICK["step_in"] * min(1.0, k["t"] / k["bt"]) if k["vel"] == (0.0, 0.0) else 0.0
+            hold = (k["spot"][0] + k["u"][0] * lean + k["vel"][0] * k["t"],
+                    k["spot"][1] + k["u"][1] * lean + k["vel"][1] * k["t"], *k["vel"])
             face = k["aim"]
             self.note = "patea"
         elif self.task == "stand":
@@ -177,8 +179,9 @@ class Athlete:
                 wx, wy, wsp = wx * cap / wsp, wy * cap / wsp, cap
         ax, ay = (wx - vx) / 0.12, (wy - vy) / 0.12
         if hold is not None:                        # stand on a spot (plant for a kick)
-            ax = 60.0 * (hold[0] - self._pos[0]) - 12.0 * vx
-            ay = 60.0 * (hold[1] - self._pos[1]) - 12.0 * vy
+            hvx, hvy = hold[2:] if len(hold) > 2 else (0.0, 0.0)
+            ax = 60.0 * (hold[0] - self._pos[0]) - 12.0 * (vx - hvx)
+            ay = 60.0 * (hold[1] - self._pos[1]) - 12.0 * (vy - hvy)
         if sp > 0.3:
             tx, ty = vx / sp, vy / sp               # along the run; (-ty, tx) is to its left
             a_t = _clip(ax * tx + ay * ty, -Lm["brake"], Lm["accel"] * max(0.0, 1 - sp / self.max_speed))
@@ -335,7 +338,7 @@ class Athlete:
         u = u / (dist + 1e-9)
         n = np.array([-u[1], u[0]])
         aim = math.atan2(u[1], u[0])
-        if bsp > 0.6:                               # moving ball: get in its way and wait
+        if bsp > K["rolling"]:                      # fast ball: get in its way and wait
             self.note = "espera la pelota"
             bv = w.ball_vel[:2] / bsp
             rel = self._pos - ball
@@ -360,20 +363,25 @@ class Athlete:
         to = spot - self._pos
         gap = float(np.hypot(*to))
         v, _ = self._towards(spot, self.max_speed if gap > 3 else 2.5 if gap > 0.7 else 0.6)
-        if bsp < 0.1 and gap < 0.025 and self._sp < 0.1 and abs(_wrap(aim - self._yaw)) < 0.04 \
-                and all(g["stance"] for g in self.legs):
+        bv = w.ball_vel[:2]
+        v = (v[0] + bv[0], v[1] + bv[1])                    # keep up with a ball that still rolls
+        drift = math.hypot(self._vel[0] - bv[0], self._vel[1] - bv[1])
+        if gap < 0.03 and drift < 0.12 and abs(_wrap(aim - self._yaw)) < 0.04:
             if power is None:
                 power = roll_speed(pace * dist)
-            self.kick = dict(leg=self._leg, t=0.0, spot=spot.copy(), aim=aim, gain=K["gain"], u=u,
-                             ball=ball.copy(),
-                             foot=_clip(foot_speed(power), 1.0, K["foot_max"]), x0=-K["back"])
+            foot = _clip(foot_speed(power), 1.0, K["foot_max"])
+            # The boot arrives a moment later: swing at where the ball will be by then.
+            roll = bv * 0.85 * (K["back_time"] + 2 * K["back"] / foot)
+            self.kick = dict(leg=self._leg, t=0.0, spot=spot + roll, aim=aim, gain=K["gain"], u=u,
+                             ball=ball + roll, foot=foot, x0=-K["back"],
+                             back=K["back"], bt=K["back_time"], vel=(0.0, 0.0))
             self.task = "stand"
             self.arg = aim
         return v, (aim if gap < 1.5 else None), None
 
     def _swing_kick(self, d, dt, hx, hy, c, s):
         """Toe-joint target of the kicking leg, in hip axes: back, through the ball, up."""
-        k, K = self.kick, KICK
+        k, K = self.kick, dict(KICK, back=self.kick["back"], back_time=self.kick["bt"])
         b = k["ball"]                               # where the ball lay when the swing began
         k["xc"] = 0.0                               # path measured from the point of contact
         k["t"] += dt

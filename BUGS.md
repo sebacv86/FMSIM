@@ -57,19 +57,26 @@ Open items only. Move an item to `CHANGELOG.md` when it is fixed.
 - **B17. Fixed in 0.5.1.** 22 simplified players moving: 1.2 x real time
   (was 0.6 x). Not measured with all 22 kicking or colliding.
 - **B18. Feet skate when running.** Mean speed of the supporting boot over the
-  turf: 0.19 m/s walking, 0.8 m/s at 4.5 m/s, 1.2 m/s sprinting. The legs lag
-  behind their targets and the stride is longer than the leg can reach.
+  turf at steady pace: 0.2 m/s walking, 1.0 m/s at 3.5 m/s, 2.7 m/s sprinting.
+  Cause (measured in 0.5.2): the hip motor is at its 260 N m limit 20 % of the
+  time walking and 67 % sprinting. Because the boots do not grip, the hip has
+  to sweep the supporting leg back by itself, where on real turf the ground
+  does it. Stiffer tracking (x2, x4), a tighter leg fold and a gentler swing
+  did not help. Likely fix: let the planted boot be held by the turf.
 - **B19. Players cannot fall.** The pelvis is held upright. Trips, tackles and
   getting up are not modelled. Replaces B14 for this player.
 - **B20. Hard shots are erratic.** Up to about 12 m/s the ball does what was
   asked. Above that the leg cannot follow its path: the same order can give 14
   to 19 m/s and anything from a low drive to a 7 m lob. Top speed 19 m/s (a
   real shot is 25 to 30). No control of height or spin.
-- **B21. Receiving is basic.** The receiver gives way to the ball and then waits
-  for it to stop before playing it: about 7 s per pass. Checked on four passes
-  only. No first-time pass, no control with the chest or thigh.
-- **B22. Kicks only from standing.** The player stops, lines up, then swings.
-  No kick on the run, no dribbling, no first-time pass.
+- **B21. Receiving is basic.** The receiver gives way to the ball and plays it
+  once it rolls slower than 1 m/s: about 6 s per pass. 10 of 10 in one 60 s
+  drill; other distances and angles not checked. No first-time pass, no
+  control with the chest or thigh.
+- **B22. No kick on the run, no dribbling.** The player stops, lines up, then
+  swings. A first try at touches on the run (0.5.2) failed: the running legs
+  hit the ball before the swing and send it sideways at up to 8 m/s. Simply
+  running through the ball kicks it away at 7 to 9 m/s.
 - **B23. Human limits are estimates.** Acceleration, braking, cornering and
   turning caps in `athlete.json` were set by judgement, not from a verified
   source. Body speed wobbles about 0.5 m/s around the cap as the legs swing.

@@ -16,7 +16,7 @@
   "back_lift": 0.4,
   "low": 0.05,
   "through": 0.45,
-  "gain": 7.0, "cushion": 0.7,
+  "gain": 7.0, "rolling": 1.0, "cushion": 0.7,
   "foot_max": 20,
   "table": [
    [
