@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.3 - 2026-12-25 (branch `claude/renombrar`, not merged)
+## 0.5.3 - 2026-12-25
 
 - The project is now called FMClaude (was FMSIM). The Python package moved
   from `fmsim/` to `fmclaude/`. No change in behaviour.
