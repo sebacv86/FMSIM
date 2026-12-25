@@ -156,6 +156,7 @@ segment masses, joint torque limits, body-to-body and boot-to-ball contacts.
 | Sideways and backwards top speed | down to 50 % | estimate |
 | Step rate | 1.6 + 0.35 v steps/s | estimate |
 | 20 m from rest | 4.9 s (measured) | |
-| Kick: ball speed / foot speed | 1.0 to 1.3 up to 10 m/s (measured) | |
-| Kick: top ball speed | 16.4 m/s, travels 39 m (measured) | |
+| Kick: ball speed / foot speed | 1.2 to 1.4 up to 9 m/s foot speed (measured, 0.5.1) | |
+| Kick: top ball speed | 19.2 m/s, travels 47 m (measured, 0.5.1); erratic above 12 m/s | |
+| 22 players moving | 1.2 x real time (measured, 0.5.1) | |
 | Kick: direction error | under 1 degree from rest (measured, 6 kicks) | |

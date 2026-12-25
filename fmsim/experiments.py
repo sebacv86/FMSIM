@@ -207,7 +207,7 @@ def shoot():
 
     def director(e):
         if not state["sent"] and w.data.time > 0.3:
-            p.kick_to((LENGTH / 2 + 1, -1.0), speed=10)
+            p.kick_to((LENGTH / 2 + 1, -1.0), speed=12)
             state["sent"] = True
     return Experiment("Movimiento: correr a la pelota y patear al arco", w, 8.0,
                       lambda w: ((45, 1, 1.0), 14, 40, -14), players=[p], director=director,

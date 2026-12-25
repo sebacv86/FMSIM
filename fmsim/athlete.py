@@ -33,6 +33,7 @@ TOE_Z = 0.029               # toe joint height with the boot flat on the turf
 HIP_Y, HIP_DROP = 0.09, 0.04
 STAND_Z = 0.97              # pelvis height with straight legs
 LEG = ("hip_x", "hip_z", "hip_y", "knee", "ankle_y", "ankle_x", "toe")
+LEG_GAIN = [DRIVEN[n] for n in LEG]
 EVERY = 4                   # the controller thinks once every this many physics steps
 
 
@@ -72,9 +73,9 @@ class Athlete:
             self.legs.append(dict(q=[j.qposadr[0] for j in js], v=[j.dofadr[0] for j in js],
                                   a=[m.actuator(prefix + n + j).id for j in LEG], last=None,
                                   stance=True, J=None, yaw0=0.0, s=0.0, p0=None, h0=0.0, due=0))
-        self.act = {n: m.actuator(prefix + n).id for n in (
+        self.upper = [m.actuator(prefix + n).id for n in (
             "lumbar_y", "lumbar_x", "thorax_z", "neck_z", "l_shoulder_y", "r_shoulder_y",
-            "l_shoulder_x", "r_shoulder_x", "l_elbow", "r_elbow")}
+            "l_shoulder_x", "r_shoulder_x", "l_elbow", "r_elbow")]
         self.max_speed = top_speed or LIMITS["top_speed"]
         self.task, self.arg = "stand", None
         self.note = ""
@@ -83,7 +84,7 @@ class Athlete:
         self.yaw_ref = None
         self.kick = None                    # state of a kick in progress
         self.kicks = 0
-        self._acc = np.zeros(2)
+        self._acc = (0.0, 0.0)
         self._n, self.dt = 0, EVERY * m.opt.timestep
         world.controllers.append(self)
 
@@ -94,7 +95,7 @@ class Athlete:
     def go_to(self, point, speed=None, facing=None):
         self.task, self.arg = "go", (np.array(point[:2], dtype=float), speed, facing)
 
-    def kick_to(self, target, speed=None, pace=1.3):
+    def kick_to(self, target, speed=None, pace=1.1):
         """Kick the ball towards `target`. `speed` is the ball speed wanted (m/s);
         by default a pass that would roll `pace` times the distance."""
         self.task, self.arg = "kick", (np.array(target[:2], dtype=float), speed, pace)
@@ -125,10 +126,14 @@ class Athlete:
 
     # --- one control step --------------------------------------------------
     def __call__(self, m, d):
-        self._n += 1
-        if (self._n - 1) % EVERY:
+        self._n -= 1
+        if self._n > 0:
             return                                  # motors hold their last orders
-        want_v, face, hold = np.zeros(2), None, None
+        self._n = 2 if self.kick is not None else EVERY     # a kick needs finer timing
+        self.dt = self._n * m.opt.timestep
+        self._pos, self._vel, self._yaw = self.pos, self.vel, self.yaw
+        self._sp = float(math.hypot(self._vel[0], self._vel[1]))
+        want_v, face, hold = (0.0, 0.0), None, None
         if self.kick is not None:
             k = self.kick                           # lean into the ball over the planted foot
             hold = k["spot"] + k["u"] * KICK["step_in"] * min(1.0, k["t"] / KICK["back_time"])
@@ -140,7 +145,7 @@ class Athlete:
             point, speed, face = self.arg
             self.note = "va"
             want_v, dist = self._towards(point, speed or self.max_speed)
-            if dist < 0.06 and self.speed < 0.15:
+            if dist < 0.06 and self._sp < 0.15:
                 self.stand(face if face is not None else self.yaw_ref)
         elif self.task == "kick":
             want_v, face, hold = self._approach(d)
@@ -148,60 +153,60 @@ class Athlete:
         self._animate(m, d)
 
     def _towards(self, point, speed, stop=0.0):
-        to = point - self.pos
-        dist = float(np.hypot(*to))
+        tx, ty = point[0] - self._pos[0], point[1] - self._pos[1]
+        dist = math.hypot(tx, ty)
         if dist < 1e-6:
-            return np.zeros(2), 0.0
+            return (0.0, 0.0), 0.0
         v = min(speed, math.sqrt(2 * 0.6 * LIMITS["brake"] * max(0.0, dist - stop)), 8.0 * dist)
-        return to / dist * v, dist
+        return (tx / dist * v, ty / dist * v), dist
 
     def _drive(self, m, d, want_v, face, hold):
         """Root motors: move like a body that pushes on the ground, within human limits."""
         Lm, dt = LIMITS, self.dt
-        vel, sp, yaw = self.vel, self.speed, self.yaw
+        sp, yaw = self._sp, self._yaw
+        vx, vy = float(self._vel[0]), float(self._vel[1])
         if self.yaw_ref is None:
             self.yaw_ref = yaw
-        fwd = np.array([math.cos(yaw), math.sin(yaw)])
-        wsp = float(np.hypot(*want_v))
+        wx, wy = want_v
+        wsp = math.hypot(wx, wy)
         if wsp > 1e-6:
             # Sideways and backwards are slower than forwards.
-            along = float(want_v @ fwd) / wsp
+            along = (wx * math.cos(yaw) + wy * math.sin(yaw)) / wsp
             cap = self.max_speed * (Lm["back_factor"] + (1 - Lm["back_factor"]) * (0.5 + 0.5 * along) ** 2)
             if wsp > cap:
-                want_v, wsp = want_v * cap / wsp, cap
-        acc = (want_v - vel) / 0.12
+                wx, wy, wsp = wx * cap / wsp, wy * cap / wsp, cap
+        ax, ay = (wx - vx) / 0.12, (wy - vy) / 0.12
         if hold is not None:                        # stand on a spot (plant for a kick)
-            acc = 60.0 * (hold - self.pos) - 12.0 * vel
+            ax = 60.0 * (hold[0] - self._pos[0]) - 12.0 * vx
+            ay = 60.0 * (hold[1] - self._pos[1]) - 12.0 * vy
         if sp > 0.3:
-            t = vel / sp
-            n = np.array([-t[1], t[0]])
-            a_t, a_n = float(acc @ t), float(acc @ n)
-            a_t = _clip(a_t, -Lm["brake"], Lm["accel"] * max(0.0, 1 - sp / self.max_speed))
-            a_n = _clip(a_n, -Lm["side"], Lm["side"])
-            acc = t * a_t + n * a_n
+            tx, ty = vx / sp, vy / sp               # along the run; (-ty, tx) is to its left
+            a_t = _clip(ax * tx + ay * ty, -Lm["brake"], Lm["accel"] * max(0.0, 1 - sp / self.max_speed))
+            a_n = _clip(-ax * ty + ay * tx, -Lm["side"], Lm["side"])
+            ax, ay = tx * a_t - ty * a_n, ty * a_t + tx * a_n
         else:
-            k = float(np.hypot(*acc))
+            k = math.hypot(ax, ay)
             if k > Lm["accel"]:
-                acc = acc * Lm["accel"] / k
-        self._acc += (acc - self._acc) * min(1.0, dt / 0.05)        # for the lean of the trunk
-        d.ctrl[self.ra[0]], d.ctrl[self.ra[1]] = MASS * acc[0], MASS * acc[1]
+                ax, ay = ax * Lm["accel"] / k, ay * Lm["accel"] / k
+        f = min(1.0, dt / 0.05)                     # smoothed, for the lean of the trunk
+        self._acc = (self._acc[0] + (ax - self._acc[0]) * f, self._acc[1] + (ay - self._acc[1]) * f)
         # Facing: where asked, or along the run when moving fast.
         if face is None:
-            face = math.atan2(vel[1], vel[0]) if sp > 0.5 else self.yaw_ref
+            face = math.atan2(vy, vx) if sp > 0.5 else self.yaw_ref
         elif sp > 2.5 and wsp > 2.5:
-            face = math.atan2(want_v[1], want_v[0])
+            face = math.atan2(wy, wx)
         rate = Lm["turn_rate"] * (1 - 0.6 * min(1.0, sp / self.max_speed))
         self.yaw_ref += _clip(_wrap(face - self.yaw_ref), -rate * dt, rate * dt)
-        d.ctrl[self.ra[3]] = _clip(2500 * _wrap(self.yaw_ref - yaw) - 110 * d.qvel[self.rv[3]], -500, 500)
+        turn = _clip(2500 * _wrap(self.yaw_ref - yaw) - 110 * d.qvel[self.rv[3]], -500, 500)
         # Height: hips drop a little with speed and bob with every step.
-        run = min(1.0, sp / 1.0)
         duty = self._duty(sp)
-        bob = 0.03 * _clip((0.5 - duty) / 0.06, -0.6, 1.0) * run
+        bob = 0.03 * _clip((0.5 - duty) / 0.06, -0.6, 1.0) * min(1.0, sp)
         z_ref = STAND_Z - 0.03 - min(0.07, 0.012 * sp) - bob * math.cos(4 * math.pi * (self.phase - duty / 2))
         if self.kick is not None:
             z_ref = STAND_Z - 0.005
         z = d.qpos[self.rq[2]] + self.z0
-        d.ctrl[self.ra[2]] = MASS * (9.81 + 500 * (z_ref - z) - 40 * d.qvel[self.rv[2]])
+        lift = MASS * (9.81 + 500 * (z_ref - z) - 40 * d.qvel[self.rv[2]])
+        d.ctrl[self.ra] = (MASS * ax, MASS * ay, lift, turn)
 
     @staticmethod
     def _duty(sp):
@@ -210,12 +215,13 @@ class Athlete:
 
     # --- legs, arms, trunk -------------------------------------------------
     def _animate(self, m, d):
-        dt, yaw, sp = self.dt, self.yaw, self.speed
+        dt, yaw, sp = self.dt, self._yaw, self._sp
         c, s = math.cos(yaw), math.sin(yaw)
         px, py = d.xpos[self.pelvis][0], d.xpos[self.pelvis][1]
         hz = d.xpos[self.pelvis][2] - HIP_DROP
-        vel = self.vel
-        vl = np.array([c * vel[0] + s * vel[1], -s * vel[0] + c * vel[1]])     # velocity in body axes
+        vel = self._vel
+        vx, vy = float(vel[0]), float(vel[1])
+        vl = (c * vx + s * vy, -s * vx + c * vy)                               # velocity in body axes
         moving = sp > 0.25
         stride = 0.5 * (1.6 + 0.35 * sp)                # strides per second
         duty = self._duty(sp)
@@ -223,19 +229,19 @@ class Athlete:
         if moving:
             self.phase += stride * dt
         reach = math.sqrt(max(0.01, (2 * L - 0.02) ** 2 - (hz - TOE_Z - AZ) ** 2))
-        lead = vl * t_st * 0.5
-        k = float(np.hypot(*lead))
+        lx, ly = vl[0] * t_st * 0.5, vl[1] * t_st * 0.5
+        k = math.hypot(lx, ly)
         if k > reach:
-            lead *= reach / k
+            lx, ly = lx * reach / k, ly * reach / k
         side = HIP_Y - 0.05 * min(1.0, sp / 4.0)
         lift = _clip(0.05 + 0.05 * sp, 0.05, 0.38)
         kicking = self.kick["leg"] if self.kick else None
         for i, g in enumerate(self.legs):
             sy = HIP_Y if i == LEFT else -HIP_Y
             hx, hy = px - s * sy, py + c * sy                                  # hip in the world
-            home = np.array([AX + lead[0], (side if i == LEFT else -side) - sy + lead[1]])
+            home = (AX + lx, (side if i == LEFT else -side) - sy + ly)
             if g["J"] is None:
-                g["J"] = np.array([hx + c * home[0] - s * home[1], hy + s * home[0] + c * home[1]])
+                g["J"] = (hx + c * home[0] - s * home[1], hy + s * home[0] + c * home[1])
                 g["yaw0"] = yaw
             if i == kicking:
                 gain = self.kick["gain"]
@@ -246,7 +252,7 @@ class Athlete:
                 continue
             if g["stance"]:
                 rx, ry = g["J"][0] - hx, g["J"][1] - hy
-                rel = np.array([c * rx + s * ry, -s * rx + c * ry])
+                rel = (c * rx + s * ry, -s * rx + c * ry)
                 heel = _clip(-(rel[0] - 0.08) * 2.4, 0.0, 1.0)
                 tz = TOE_Z - hz
                 ca, sa = math.cos(heel), math.sin(heel)
@@ -261,11 +267,11 @@ class Athlete:
                     if go:
                         g["due"] = n + 1
                 else:
-                    err = float(np.hypot(*(rel - home))) + 0.3 * abs(turn)
+                    err = math.hypot(rel[0] - home[0], rel[1] - home[1]) + 0.3 * abs(turn)
                     oerr = 0.0
                     if other["stance"] and other["J"] is not None:
-                        o = other["J"] - np.array([px + s * sy, py - c * sy])
-                        oerr = float(np.hypot(c * o[0] + s * o[1] - AX, -s * o[0] + c * o[1]))
+                        o = (other["J"][0] - px - s * sy, other["J"][1] - py + c * sy)
+                        oerr = math.hypot(c * o[0] + s * o[1] - AX, -s * o[0] + c * o[1])
                     go = other["stance"] and err > 0.09 and err >= oerr
                 if go:
                     g["stance"], g["s"], g["p0"], g["h0"] = False, 0.0, rel, heel
@@ -277,45 +283,45 @@ class Athlete:
             t_sw = (1 - duty) / stride if moving else 0.28
             g["s"] = min(1.0, g["s"] + dt / t_sw)
             u = g["s"]
-            mv = -0.4 * vl * t_sw
+            mx, my = -0.4 * vl[0] * t_sw, -0.4 * vl[1] * t_sw
             h00, h10 = 2 * u**3 - 3 * u**2 + 1, u**3 - 2 * u**2 + u
             h01, h11 = -2 * u**3 + 3 * u**2, u**3 - u**2
-            p = h00 * g["p0"] + h10 * mv + h01 * home + h11 * mv
+            p0 = g["p0"]
+            p = (h00 * p0[0] + (h10 + h11) * mx + h01 * home[0], h00 * p0[1] + (h10 + h11) * my + h01 * home[1])
             heel = g["h0"] * max(0.0, 1 - u / 0.5) + 0.5 * min(1.0, sp / 5.0) * math.sin(math.pi * u) ** 2
             up = lift * math.sin(math.pi * u) ** 1.5 if moving else 0.04 * math.sin(math.pi * u)
             self._leg_ctrl(d, g, leg_angles(p[0], p[1], TOE_Z + up - hz, heel), 0.0)
             if u >= 1.0:
                 g["stance"], g["yaw0"] = True, yaw
-                g["J"] = np.array([hx + c * home[0] - s * home[1], hy + s * home[0] + c * home[1]])
+                g["J"] = (hx + c * home[0] - s * home[1], hy + s * home[0] + c * home[1])
         self._upper(d, sp, vl, c, s)
 
     def _leg_ctrl(self, d, g, ang, turn, gain=1.0):
         """Send the leg to (roll, hip, knee, ankle, toe) with a firm but torque-limited pull."""
         roll, hip, knee, ankle, toe = ang
         want = (roll, turn, hip, knee, ankle, roll, toe)
-        last = g["last"] or want
-        for n, q, a, w, w0 in zip(LEG, g["q"], g["a"], want, last):
-            kp, kd = DRIVEN[n]
-            lead = kd / kp * _clip((w - w0) / self.dt, -30.0, 30.0)     # keeps up with a moving target
-            d.ctrl[a] = w + lead if gain == 1.0 else d.qpos[q] + gain * (w - d.qpos[q]) + lead
+        last, dt, out = g["last"] or want, self.dt, []
+        for (kp, kd), q, w, w0 in zip(LEG_GAIN, g["q"], want, last):
+            lead = kd / kp * _clip((w - w0) / dt, -30.0, 30.0)          # keeps up with a moving target
+            out.append(w + lead if gain == 1.0 else d.qpos[q] + gain * (w - d.qpos[q]) + lead)
+        d.ctrl[g["a"]] = out
         g["last"] = want
 
     def _upper(self, d, sp, vl, c, s):
-        A, a = self.act, self._acc
+        a = self._acc
         a_f, a_s = c * a[0] + s * a[1], -s * a[0] + c * a[1]
         run = min(1.0, sp / 4.0)
-        d.ctrl[A["lumbar_y"]] = _clip(0.03 + 0.025 * sp + 0.035 * a_f, -0.25, 0.5)
-        d.ctrl[A["lumbar_x"]] = _clip(-0.035 * a_s, -0.3, 0.3)
         w = math.sin(2 * math.pi * self.phase) * min(1.0, sp / 0.8)
         amp = 0.25 + 0.5 * run
-        d.ctrl[A["l_shoulder_y"]] = amp * w - 0.1 * run          # left arm goes with the right leg
-        d.ctrl[A["r_shoulder_y"]] = -amp * w - 0.1 * run
-        d.ctrl[A["l_shoulder_x"]], d.ctrl[A["r_shoulder_x"]] = 0.12, -0.12
-        d.ctrl[A["l_elbow"]] = 0.35 + 1.2 * run + 0.3 * run * w
-        d.ctrl[A["r_elbow"]] = 0.35 + 1.2 * run - 0.3 * run * w
-        d.ctrl[A["thorax_z"]] = 0.12 * w * (0.4 + run)
-        ball = self.world.ball_pos[:2] - self.pos                  # eyes on the ball
-        d.ctrl[A["neck_z"]] = _clip(_wrap(math.atan2(ball[1], ball[0]) - self.yaw), -1.0, 1.0)
+        bx, by = self.world.data.qpos[self.world.bq:self.world.bq + 2]      # eyes on the ball
+        look = _clip(_wrap(math.atan2(by - self._pos[1], bx - self._pos[0]) - self._yaw), -1.0, 1.0)
+        d.ctrl[self.upper] = (
+            _clip(0.03 + 0.025 * sp + 0.035 * a_f, -0.25, 0.5),            # lumbar_y: lean into the run
+            _clip(-0.035 * a_s, -0.3, 0.3),                                 # lumbar_x: lean into the turn
+            0.12 * w * (0.4 + run), look,                                   # thorax_z, neck_z
+            amp * w - 0.1 * run, -amp * w - 0.1 * run,                      # shoulders: left arm with right leg
+            0.12, -0.12,
+            0.35 + 1.2 * run + 0.3 * run * w, 0.35 + 1.2 * run - 0.3 * run * w)
 
     # --- kicking -----------------------------------------------------------
     def _approach(self, d):
@@ -332,12 +338,15 @@ class Athlete:
         if bsp > 0.6:                               # moving ball: get in its way and wait
             self.note = "espera la pelota"
             bv = w.ball_vel[:2] / bsp
-            rel = self.pos - ball
+            rel = self._pos - ball
             ahead = float(rel @ bv)
-            meet = ball + bv * max(ahead, 0.0) if ahead > -0.5 else self.pos
+            meet = ball + bv * max(ahead, 0.0) if ahead > -0.5 else self._pos
             v, _ = self._towards(meet, self.max_speed)
+            if 0.0 < ahead < 0.5 + 0.3 * bsp:       # about to arrive: give way to take the pace off it
+                self.note = "para la pelota"
+                v = (v[0] + bv[0] * KICK["cushion"] * bsp, v[1] + bv[1] * KICK["cushion"] * bsp)
             return v, math.atan2(-bv[1], -bv[0]), None
-        rel = self.pos - ball
+        rel = self._pos - ball
         behind, side = -float(rel @ u), float(rel @ n)
         if self._leg is None:
             self._leg = RIGHT if side >= 0 else LEFT
@@ -348,10 +357,10 @@ class Athlete:
             way = ball + n * (0.75 if side >= 0 else -0.75) - u * 0.3
             v, _ = self._towards(way, 2.5, stop=-0.5)
             return v, None, None
-        to = spot - self.pos
+        to = spot - self._pos
         gap = float(np.hypot(*to))
         v, _ = self._towards(spot, self.max_speed if gap > 3 else 2.5 if gap > 0.7 else 0.6)
-        if bsp < 0.1 and gap < 0.025 and self.speed < 0.1 and abs(_wrap(aim - self.yaw)) < 0.04 \
+        if bsp < 0.1 and gap < 0.025 and self._sp < 0.1 and abs(_wrap(aim - self._yaw)) < 0.04 \
                 and all(g["stance"] for g in self.legs):
             if power is None:
                 power = roll_speed(pace * dist)
@@ -392,8 +401,8 @@ class Athlete:
             if tt >= 0.3:
                 self.kick, self.kicks = None, self.kicks + 1
                 g = self.legs[k["leg"]]
-                g["stance"], g["J"] = True, np.array([hx + c * AX, hy + s * AX])
-                g["yaw0"] = self.yaw
+                g["stance"], g["J"] = True, (hx + c * AX, hy + s * AX)
+                g["yaw0"] = self._yaw
         hz = d.xpos[self.pelvis][2] - HIP_DROP
         at = c * (b[0] - hx) + s * (b[1] - hy) - K["reach"]        # toe joint when the boot meets the ball
         return at + x, 0.0, TOE_Z + z - hz
