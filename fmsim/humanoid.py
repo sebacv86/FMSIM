@@ -20,8 +20,15 @@ JOINTS = {
 }
 
 
-def _joint(name, base, axis, lo, hi, prefix, scale):
+# Driven players (athlete.py): firmer leg tracking, same peak torques.
+DRIVEN = {"hip_x": (2500, 80), "hip_z": (400, 15), "hip_y": (2500, 80), "knee": (1200, 30),
+          "ankle_y": (300, 5), "ankle_x": (150, 3), "toe": (40, 1)}
+
+
+def _joint(name, base, axis, lo, hi, prefix, scale, driven=False):
     torque, kp, kd = JOINTS[base]
+    if driven and base in DRIVEN:
+        kp, kd = DRIVEN[base]
     j = (f'<joint name="{prefix}{name}" axis="{axis}" range="{lo} {hi}" '
          f'armature="0.01" damping="0.5"/>')
     a = (f'<position name="{prefix}{name}" joint="{prefix}{name}" kp="{kp}" kv="{kd}" '
@@ -29,14 +36,28 @@ def _joint(name, base, axis, lo, hi, prefix, scale):
     return j, a
 
 
-def build(prefix="", pos=(0, 0), yaw=0.0, shirt="0.85 0.15 0.15 1", strength=1.0):
-    """Return (body xml, actuator xml, exclusion xml) for one player."""
+def build(prefix="", pos=(0, 0), yaw=0.0, shirt="0.85 0.15 0.15 1", strength=1.0, driven=False):
+    """Return (body xml, actuator xml, exclusion xml) for one player.
+
+    driven=False: free body that must balance on its own legs.
+    driven=True: the pelvis slides over the pitch, stays upright and turns about
+    the vertical; four motors on it stand in for the push of the ground (see
+    `athlete.py`). The starting yaw is then set by the world, not here.
+    """
     act = []
+    if driven:
+        root = "".join(f'<joint name="{prefix}root_{n}" type="{t}" axis="{a}" armature="0" damping="0"/>'
+                       for n, t, a in (("x", "slide", "1 0 0"), ("y", "slide", "0 1 0"),
+                                       ("z", "slide", "0 0 1"), ("yaw", "hinge", "0 0 1")))
+        act += [f'<motor name="{prefix}root_{n}" joint="{prefix}root_{n}"/>' for n in ("x", "y", "z", "yaw")]
+        turn0 = ""
+    else:
+        root, turn0 = f'<freejoint name="{prefix}root"/>', f' euler="0 0 {yaw}"' 
     m = lambda pct: f'mass="{MASS * pct / 100:.4f}"'
     skin, shorts = "0.85 0.65 0.5 1", "0.95 0.95 0.95 1"
 
     def J(name, axis, lo, hi, base=None):
-        j, a = _joint(name, base or name, axis, lo, hi, prefix, strength)
+        j, a = _joint(name, base or name, axis, lo, hi, prefix, strength, driven)
         act.append(a)
         return j
 
@@ -87,8 +108,8 @@ def build(prefix="", pos=(0, 0), yaw=0.0, shirt="0.85 0.15 0.15 1", strength=1.0
 </body>'''
 
     body = f'''
-<body name="{prefix}pelvis" pos="{pos[0]} {pos[1]} {HIP_Z + 0.04}" euler="0 0 {yaw}">
- <freejoint name="{prefix}root"/>
+<body name="{prefix}pelvis" pos="{pos[0]} {pos[1]} {HIP_Z + 0.04}"{turn0}>
+ {root}
  <geom name="{prefix}pelvis" class="flesh" type="capsule" fromto="0 -0.07 0 0 0.07 0" size="0.095" {m(11.17)} rgba="{shorts}"/>
  {limb(1)}{limb(-1)}
  <body name="{prefix}abdomen" pos="0 0 0.09">

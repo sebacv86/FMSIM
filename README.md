@@ -20,7 +20,8 @@ Other systems: `pip install -r requirements.txt`, then `python lab.py`,
 | `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
 | `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
 | `fmsim/balance.py` | Hand-written standing balance (temporary) |
-| `fmsim/gait.py`, `fmsim/player.py`, `fmsim/gaits.json` | Hand-written walking, jogging and kicking (temporary) |
+| `fmsim/athlete.py`, `fmsim/athlete.json` | Simplified player: driven body, animated legs, real kick |
+| `fmsim/gait.py`, `fmsim/player.py`, `fmsim/gaits.json` | Earlier self-balancing player (kept for reference) |
 | `fmsim/referee.py` | Automatic referee: reads the simulation, never writes |
 | `fmsim/restart.py` | Temporary: puts a dead ball back on its spot |
 | `fmsim/experiments.py` | Lab experiments: six physics, five laws of the game, three movement |

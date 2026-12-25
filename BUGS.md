@@ -51,3 +51,28 @@ Open items only. Move an item to `CHANGELOG.md` when it is fixed.
   thread and 1.0 to 1.2 x on four: not reliably real time. Spread out is fine
   (1.3 x or more). A learned controller will cost more than the current one.
   Measurements were taken on a busy PC and are noisy. See PHYSICS.md.
+
+## Simplified player (version 0.5.0)
+
+- **B17. 22 simplified players do not run in real time.** Measured 0.6 x
+  (0.68 x with 4 threads). Physics alone is fast (about 1.3 x); the time goes
+  in the Python controller, which already runs only every 4th step. Fix:
+  compute all players at once with arrays, or move it out of Python.
+- **B18. Feet skate when running.** Mean speed of the supporting boot over the
+  turf: 0.19 m/s walking, 0.8 m/s at 4.5 m/s, 1.2 m/s sprinting. The legs lag
+  behind their targets and the stride is longer than the leg can reach.
+- **B19. Players cannot fall.** The pelvis is held upright. Trips, tackles and
+  getting up are not modelled. Replaces B14 for this player.
+- **B20. Weak, high shots.** Top ball speed 16 m/s (a real shot is 25 to 30).
+  Between 10 and 16 m/s there is no fine control, and the full-power shot
+  rises to 2.5 m at 10 m. No control of height or spin.
+- **B21. Passes are not along the ground.** A 12 m pass bounces up to 0.6 to
+  0.8 m. The receiver does not cushion the ball: it lets it hit and waits for
+  it to stop (about 6 s per pass).
+- **B22. Kicks only from standing.** The player stops, lines up, then swings.
+  No kick on the run, no dribbling, no first-time pass.
+- **B23. Human limits are estimates.** Acceleration, braking, cornering and
+  turning caps in `athlete.json` were set by judgement, not from a verified
+  source. Body speed wobbles about 0.5 m/s around the cap as the legs swing.
+- **B24. Video caption.** `render_video.py` says "camara lenta" for speeds
+  above 1.

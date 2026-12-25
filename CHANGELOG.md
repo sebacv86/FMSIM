@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 - 2026-12-25 (branch `claude/jugador-simple`, not merged)
+
+- Golden rule 3 changed by Sebastian: declared, minimal aids instead of none.
+  No rented GPU, no AI training.
+- New simplified player, `fmsim/athlete.py`. The pelvis is driven by four
+  motors capped at human limits (6 m/s2, 7.5 m/s top speed) and never falls.
+  Legs follow a stepping pattern with the supporting foot planted; arms swing,
+  the trunk leans, the head follows the ball.
+- Kicks are still a real leg hitting a free ball. The foot speed is chosen from
+  a measured table (`calibrate_kick.py`), so passes arrive: ball speed 1.3 to
+  16 m/s, direction within 1 degree in the tests.
+- Experiments 12 to 14 use the new player: sprint between marks, run and shoot
+  (goal given by the referee), five passes in a row between two players. The
+  earlier self-balancing player moved to 15 to 17.
+- Measured: 20 m from rest in 4.9 s; 22 players moving run at 0.6 x real time
+  (see B17).
+
 ## 0.4.0 - 2026-12-23
 
 - Players move. `fmsim/gait.py` is a hand-written walking and jogging

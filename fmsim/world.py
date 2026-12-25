@@ -158,6 +158,10 @@ def build_xml(players=(), timestep=0.001, striker=True):
     goals, pairs = _goals()
     turf = (f'<pair geom1="ball" geom2="turf" condim="6" solref="{_solref(E_TURF)}" solimp="0.99 0.99 0.001" '
             f'{GRIP} friction="{MU_TURF} {MU_TURF} 0.004 {ROLLING} {ROLLING}"/>')
+    # Driven players are carried by their root motors: their boots rest on the
+    # turf without grip, so the legs can be animated without fighting it.
+    turf += "".join(f'<pair geom1="{p.get("prefix", "")}{g}" geom2="turf" condim="1" solref="0.004 1"/>'
+                    for p in players if p.get("driven") for g in ("l_foot", "l_toes", "r_foot", "r_toes"))
     touch = "".join(
         f'<pair geom1="ball" geom2="{g}" condim="6" solref="{_solref(E_BODY)}" solimp="0.99 0.99 0.001" '
         f'{GRIP} friction="{MU_BODY} {MU_BODY} 0.003 0.0003 0.0003"/>'
@@ -203,6 +207,9 @@ class World:
         self.striker = striker
         if striker:
             self.sq, self.sv = m.joint("striker").qposadr[0], m.joint("striker").dofadr[0]
+        for p in players:
+            if p.get("driven"):
+                self.data.qpos[m.joint(p.get("prefix", "") + "root_yaw").qposadr[0]] = math.radians(p.get("yaw", 0.0))
         mujoco.mj_forward(m, self.data)
 
     def use_threads(self, n):

@@ -97,6 +97,7 @@ def main():
             print("  1 Pique   2 Rodada   3 Tiro libre   4 Travesano   5 Equilibrio   6 22 cuerpos")
             print("  Reglamento:  7 Gol   8 Lateral   9 Corner   10 Saque de arco   11 Pisa la linea")
             print("  Movimiento:  12 Correr   13 Patear al arco   14 Pases")
+            print("  Version anterior (sin ayudas):  15 Trote   16 Tiro   17 Pases")
             print("  0 Salir")
             pick = input("> ").strip()
         if pick in ("0", ""):
