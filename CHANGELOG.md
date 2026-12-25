@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.1 - 2026-12-25 (branch `claude/jugador-mejoras`, not merged)
+## 0.5.1 - 2026-12-25
 
 - 22 simplified players now run faster than real time: 1.2 x measured (was
   0.6 x). The controller does its sums with plain numbers and writes each
