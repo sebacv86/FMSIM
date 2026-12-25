@@ -11,8 +11,10 @@ and known gaps), `README.md`.
 
 1. The golden rules in `PLAN.md` win. If a task contradicts them, stop and ask
    Sebastian.
-2. The ball and the players move only through forces and contacts. No magnets,
-   no balance aids, no teleporting while the ball is in play.
+2. The ball moves only through forces and contacts: no magnets, no teleporting
+   while it is in play. Players may use only the aids declared in `PLAN.md`
+   ("Jugador simplificado"): root motors within human limits. Any new aid
+   needs Sebastian's OK and a line in `PLAN.md`.
 3. Never change the physical calibration to make a test pass. If a test fails,
    find the cause and report it.
 4. Code, comments and technical docs in English. `PLAN.md` and messages to
@@ -24,7 +26,7 @@ and known gaps), `README.md`.
    without Sebastian's OK.
 8. Record user-visible changes in `CHANGELOG.md` and known defects in `BUGS.md`.
 
-Not yet: AI training, Godot, comparison with Jolt, tactics.
+Not yet: Godot, comparison with Jolt, tactics. Never: AI training on rented GPUs.
 
 ## Run
 
@@ -42,9 +44,12 @@ create `.venv` on first use.
 | `fmsim/ball.py` | Ball constants, drag, Magnus force, grass drag |
 | `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
 | `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
+| `fmsim/athlete.py` | Simplified player: driven body, animated legs, real kick. The one in use |
+| `fmsim/athlete.json` | Human limits and the measured kick tables |
+| `calibrate_kick.py` | Measures the kick and rewrites the tables in `athlete.json` |
 | `fmsim/balance.py` | Hand-written standing balance (temporary) |
-| `fmsim/gait.py` | Hand-written walking, jogging and kicking controller (temporary) |
-| `fmsim/player.py` | Motor skills on top of the gait: go to a point, turn, kick at a target |
+| `fmsim/gait.py` | Earlier self-balancing controller (kept for reference, experiments 15 to 17) |
+| `fmsim/player.py` | Orders for the earlier controller |
 | `fmsim/gaits.json` | Tuned numbers for the gait and the kick (written by the tuners) |
 | `fmsim/referee.py` | Automatic referee: reads the simulation, never writes |
 | `fmsim/restart.py` | Temporary: puts a dead ball back on its spot |

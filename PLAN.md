@@ -6,7 +6,7 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 
 1. **La física manda.** Nada se decide por dado ni se corrige a mano.
 2. **La pelota es libre.** Nunca se pega, se imanta ni se mueve por código. Solo recibe fuerzas.
-3. **Cero ayudas artificiales.** El jugador se mueve solo con la fuerza de sus articulaciones.
+3. **Ayudas mínimas y declaradas.** El cuerpo del jugador se mueve como un todo, empujado con fuerzas limitadas a lo que puede un futbolista (acelerar, frenar, doblar, girar). Las piernas y los brazos siguen siendo segmentos reales movidos por sus articulaciones. La pelota solo se mueve por contacto real. Cada ayuda se anota en este documento. (Cambiada el 25/12/2026 por decisión de Sebastian; antes era "cero ayudas".)
 4. **Cero clipping visible.** Se mide en cada versión; hoy el límite es 5 mm entre jugadores.
 5. **Las reglas del fútbol valen desde el inicio**, también en el entrenamiento.
 6. **Sinceridad.** Lo que no se midió se dice. Nada se da por resuelto sin prueba.
@@ -16,7 +16,7 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 
 - Física: MuJoCo. Jolt queda como alternativa si no alcanza el rendimiento.
 - Visual: visor de MuJoCo ahora, Godot 4 cuando los jugadores se muevan.
-- Movimiento: entrenado con IA, usando capturas de movimiento como modelo.
+- Movimiento: jugador simplificado (`fmsim/athlete.py`), sin IA y sin GPU alquilada. Decidido el 25/12/2026.
 - Táctica: programada, con visión y tiempo de reacción limitados.
 - El partido se simula en vivo en la PC de Sebastian.
 - Atributos de 1 a 99: 1 es el profesional más bajo, 50 el promedio y 99 el más alto. En esta etapa, todos en 50.
@@ -29,19 +29,21 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 | 1. Pelota y cancha | Aire, efecto, pique, rodada, arcos, laboratorio | Coincide con datos reales | **Primera versión lista** |
 | 1b. Reglamento base | Líneas, goles, laterales, córners, saques, reloj, árbitro automático | Detecta bien cada caso | **Primera versión lista.** Faltan faltas, manos, tarjetas y offside |
 | 2. Cuerpo | Masas, articulaciones, choques, rendimiento con 22 | Tiempo real en la PC, sin clipping | **Prototipo listo. Medido en la PC: repartidos 1,3 a 1,5 x con control; los 22 chocando con control, justo en 1,0 x (no alcanza siempre)** |
-| 3. Moverse | Correr, frenar, girar, caer, levantarse. Requiere alquilar GPU | Se mueve natural sin ayudas | **Versión provisoria, escrita a mano (sin IA): camina, trota, frena y gira sin ayudas.** Falta: correr de verdad (hoy llega a 2,5 m/s), moverse natural, caer y levantarse. La versión entrenada sigue pendiente |
-| 4. Técnica | Conducir, controlar, pasar, patear, cabecear, con ambos pies | Lo logra solo por contacto | **Empezado: va a la pelota y patea hacia un objetivo con cualquiera de los dos pies, solo por contacto.** No regula la fuerza, no controla ni conduce |
+| 3. Moverse | Correr, frenar, girar, caer, levantarse | Se mueve natural y dentro de límites humanos | **Jugador simplificado listo: camina, trota y corre (hasta 7,5 m/s), frena y gira.** Falta: caídas y levantarse (no se caen nunca), y que los pies no patinen al correr rápido |
+| 4. Técnica | Conducir, controlar, pasar, patear, cabecear, con ambos pies | Lo logra solo por contacto | **Empezado: va a la pelota, patea y pasa con cualquiera de los dos pies, por contacto real y regulando la fuerza (hasta 16 m/s).** Falta: tiro fuerte de verdad (25 m/s o más), elegir la altura, parar la pelota, conducir, cabecear |
 | 5. Duelos y arquero | 1v1 con faltas y laterales, quite, carga, atajadas | Los choques se ven reales | Pendiente |
 | 6. Equipo | 3v3, 5v5, 11v11, offside, posiciones | Juegan a ganar | Pendiente |
 | 7. Partido completo | 90 minutos, tarjetas, cansancio | Estadísticas de fútbol real | Pendiente |
 
-Antes de pagar GPU en el paso 3 hay que: medir los 22 en la PC, comparar con Jolt si no alcanza, y ver si un modelo público de movimiento sirve como base.
+No se alquila GPU (decisión de Sebastian, 25/12/2026). Todo corre en su PC.
 
-## Movimiento provisorio (hasta entrenar con IA)
+## Jugador simplificado (ayudas declaradas)
 
-- El jugador se mueve con un controlador escrito a mano (`fmsim/gait.py`): solo fuerza en sus articulaciones, sin empujes ni equilibrio de regalo.
-- Sus números (cuánto levanta la pierna, dónde apoya, etc.) los encontró una búsqueda automática que prueba miles de variantes en la simulación. No es una red neuronal ni usa GPU.
-- Sirve para ver jugadores moviéndose y para probar reglamento y técnica. No reemplaza la decisión de entrenar con capturas de movimiento: se ve rígido y es lento.
+- **Empuje del suelo.** Cuatro motores mueven la cadera (adelante, al costado, arriba y giro). Reemplazan el empuje de los pies contra el piso. Tienen tope: acelerar 6 m/s², frenar 6 m/s², doblar 5,5 m/s², velocidad máxima 7,5 m/s (menos de costado y hacia atrás). Son primeras estimaciones, sin fuente verificada.
+- **No se caen.** La cadera queda siempre derecha. Las caídas y los tropiezos habrá que modelarlos aparte.
+- **Botines sin agarre.** Los botines apoyan en el césped pero no empujan; las piernas siguen un patrón de pasos calculado para que el pie apoyado quede quieto.
+- **Lo que sigue siendo física pura:** la pelota, el aire, los piques, los choques entre cuerpos y la patada (la pierna golpea la pelota de verdad, con el mismo tope de fuerza en cada articulación).
+- El jugador anterior, que se equilibra solo (`fmsim/gait.py`, `fmsim/player.py`), queda guardado en los experimentos 15 a 17.
 
 ## Excepciones provisorias (pendientes de eliminar)
 
@@ -50,5 +52,4 @@ Antes de pagar GPU en el paso 3 hay que: medir los 22 en la PC, comparar con Jol
 
 ## A decidir por Sebastian
 
-- Presupuesto máximo de GPU.
 - En la etapa 2, cómo se simulan los otros partidos de la liga: motor completo acelerado o modelo estadístico.

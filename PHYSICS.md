@@ -140,3 +140,22 @@ players, flight phase. At 2.5 m/s this is a jog, not running.
 7. Yin, Loken and van de Panne, SIMBICON: Simple Biped Locomotion Control,
    ACM Transactions on Graphics 26(3), 2007. Method only, written from memory
    of the paper; no code was copied.
+
+## Simplified player (version 0.5.0)
+
+Not physics: the pelvis is moved by four motors that replace the push of the
+ground, the pelvis cannot tilt, and the boots do not grip the turf. Physics:
+segment masses, joint torque limits, body-to-body and boot-to-ball contacts.
+
+| Quantity | Value | Origin |
+|---|---|---|
+| Top speed | 7.5 m/s | estimate, not sourced |
+| Forward acceleration | 6 m/s2 at rest, fading linearly to 0 at top speed | estimate |
+| Braking / cornering | 6 / 5.5 m/s2 | estimate |
+| Turning rate | 7 rad/s standing, 40 % of that at top speed | estimate |
+| Sideways and backwards top speed | down to 50 % | estimate |
+| Step rate | 1.6 + 0.35 v steps/s | estimate |
+| 20 m from rest | 4.9 s (measured) | |
+| Kick: ball speed / foot speed | 1.0 to 1.3 up to 10 m/s (measured) | |
+| Kick: top ball speed | 16.4 m/s, travels 39 m (measured) | |
+| Kick: direction error | under 1 degree from rest (measured, 6 kicks) | |
