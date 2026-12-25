@@ -227,8 +227,11 @@ def passing():
         q = b if p is a else a
         if p.task != "kick" and p.kick is None and p.kicks == state["kicks"]:
             p.kick_to(home[q])
-        elif p.kicks > state["kicks"]:                    # ball is on its way: the other one plays
-            state["turn"], state["kicks"] = q, q.kicks
+        elif p.kicks > state["kicks"]:
+            if float(np.hypot(*w.ball_vel[:2])) < 2.0:    # missed or scuffed it: same player again
+                state["kicks"] = p.kicks
+                return
+            state["turn"], state["kicks"] = q, q.kicks    # ball is on its way: the other one plays
             p.go_to(home[p], speed=3.0, facing=math.atan2(*(home[q] - home[p])[::-1]))
     return Experiment("Movimiento: pases entre dos jugadores", w, 30.0,
                       lambda w: ((0, 0, 0.9), 16, 90, -18), players=[a, b], director=director,

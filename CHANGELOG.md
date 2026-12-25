@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.2 - 2026-12-25 (branch `claude/jugador-pulido`, not merged)
+
+- Players kick a ball that still rolls (up to 1 m/s): the swing is aimed at
+  where the ball will be when the boot arrives. The passing drill gave 10
+  clean passes out of 10 in 60 s (about 6 s each, was 7).
+- Passing drill: a player who misses or scuffs the ball plays it again.
+- Tried and dropped: dribbling with touches on the run (B22), and two ways of
+  reducing foot skating (B18).
+
 ## 0.5.1 - 2026-12-25
 
 - 22 simplified players now run faster than real time: 1.2 x measured (was
