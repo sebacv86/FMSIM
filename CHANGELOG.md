@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 - 2026-12-25 (branch `claude/jugador-simple`, not merged)
+## 0.5.0 - 2026-12-25
 
 - Golden rule 3 changed by Sebastian: declared, minimal aids instead of none.
   No rented GPU, no AI training.
