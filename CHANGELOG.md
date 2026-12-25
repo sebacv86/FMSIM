@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.2 - 2026-12-25 (branch `claude/jugador-pulido`, not merged)
+## 0.5.2 - 2026-12-25
 
 - Players kick a ball that still rolls (up to 1 m/s): the swing is aimed at
   where the ball will be when the boot arrives. The passing drill gave 10
