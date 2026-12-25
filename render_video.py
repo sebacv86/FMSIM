@@ -7,8 +7,8 @@ import cv2
 import imageio
 import mujoco
 
-from fmsim import experiments as X
-from fmsim.draw import sun_over, trail
+from fmclaude import experiments as X
+from fmclaude.draw import sun_over, trail
 
 W, H, FPS = 1280, 720, 30
 

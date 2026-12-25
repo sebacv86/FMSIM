@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fmsim import ball as B, experiments as X, referee as R     # noqa: E402
-from fmsim.restart import place_dead_ball                       # noqa: E402
-from fmsim.world import GOAL_H, LENGTH, LINE_W, POST_R, WIDTH, World   # noqa: E402
+from fmclaude import ball as B, experiments as X, referee as R     # noqa: E402
+from fmclaude.restart import place_dead_ball                       # noqa: E402
+from fmclaude.world import GOAL_H, LENGTH, LINE_W, POST_R, WIDTH, World   # noqa: E402
 
 L, W, EPS = LENGTH / 2, WIDTH / 2, 0.01
 

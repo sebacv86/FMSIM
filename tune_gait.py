@@ -1,4 +1,4 @@
-"""Search for gait settings: cross-entropy search over the numbers in `fmsim/gaits.json`.
+"""Search for gait settings: cross-entropy search over the numbers in `fmclaude/gaits.json`.
 
 Not a test and not part of the simulator. It runs the real simulation many
 times on random courses (start, hold a speed, turn, slow down, stop) and keeps
@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-GAITS = Path(__file__).resolve().parent / "fmsim" / "gaits.json"
+GAITS = Path(__file__).resolve().parent / "fmclaude" / "gaits.json"
 
 KEYS = ["swing_time", "swing_hip", "swing_knee", "swing_ankle", "reach_hip", "reach_knee", "reach_ankle",
         "stance_knee", "stance_ankle", "lean", "cd", "cv", "cd_side", "cv_side", "push", "arm",
@@ -43,13 +43,13 @@ def courses(rng, vmax, vmin, n=5):
 W = None
 def init():
     global W
-    from fmsim.world import World
+    from fmclaude.world import World
     W = World([dict(prefix="p_")], striker=False)
 def cost(args):
     table, plans = args
     import mujoco
-    from fmsim.gait import Gait
-    from fmsim.player import gait_for
+    from fmclaude.gait import Gait
+    from fmclaude.player import gait_for
     w = W; m, d = w.model, w.data; pel = m.body("p_pelvis").id; total = 0.0; dt = m.opt.timestep
     for first, plan in plans:
         mujoco.mj_resetData(m, d); w.controllers.clear(); w.place_ball((0, 30, 0.11))

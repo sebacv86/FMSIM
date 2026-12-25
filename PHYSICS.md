@@ -96,7 +96,7 @@ four. Threads help 0 to 25 %. Repeat on an idle PC before trusting any of it.
 Method: a finite-state walking controller in the style of SIMBICON [7]. Every
 joint is driven through its own actuator, so the peak torques of
 `humanoid.py` apply. No external force acts on a player (checked by a test).
-The numbers in `fmsim/gaits.json` come from a cross-entropy search
+The numbers in `fmclaude/gaits.json` come from a cross-entropy search
 (`tune_gait.py`, `tune_kick.py`) that runs the simulation on random courses.
 No physical constant was changed for it.
 

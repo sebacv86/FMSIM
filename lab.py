@@ -14,8 +14,8 @@ import time
 import mujoco
 import mujoco.viewer
 
-from fmsim import experiments as X
-from fmsim.draw import sun_over, trail
+from fmclaude import experiments as X
+from fmclaude.draw import sun_over, trail
 
 SPACE, ENTER, RIGHT, DOWN, UP = 32, 257, 262, 264, 265
 THREADS = 4

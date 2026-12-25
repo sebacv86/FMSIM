@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3 - 2026-12-25 (branch `claude/renombrar`, not merged)
+
+- The project is now called FMClaude (was FMSIM). The Python package moved
+  from `fmsim/` to `fmclaude/`. No change in behaviour.
+
 ## 0.5.2 - 2026-12-25
 
 - Players kick a ball that still rolls (up to 1 m/s): the swing is aimed at
@@ -25,7 +30,7 @@
 
 - Golden rule 3 changed by Sebastian: declared, minimal aids instead of none.
   No rented GPU, no AI training.
-- New simplified player, `fmsim/athlete.py`. The pelvis is driven by four
+- New simplified player, `fmclaude/athlete.py`. The pelvis is driven by four
   motors capped at human limits (6 m/s2, 7.5 m/s top speed) and never falls.
   Legs follow a stepping pattern with the supporting foot planted; arms swing,
   the trunk leans, the head follows the ball.
@@ -40,16 +45,16 @@
 
 ## 0.4.0 - 2026-12-23
 
-- Players move. `fmsim/gait.py` is a hand-written walking and jogging
+- Players move. `fmclaude/gait.py` is a hand-written walking and jogging
   controller: joint torques only, nothing pushes or holds the player.
-- `fmsim/player.py`: orders on top of it. `go_to(point)`, `kick_to(target)`,
+- `fmclaude/player.py`: orders on top of it. `go_to(point)`, `kick_to(target)`,
   `stand()`. The player turns, walks or jogs, stops, gets behind the ball and
   kicks it with either foot.
 - Lab: experiments 12 (jog between two marks), 13 (walk to the ball and shoot
   at goal; the referee gives the goal) and 14 (two players pass to each other).
   The overlay shows what each player is doing.
 - `tune_gait.py` and `tune_kick.py`: the automatic search that found the
-  numbers in `fmsim/gaits.json`.
+  numbers in `fmclaude/gaits.json`.
 - Two new tests (29 in total). Measured results and limits in PHYSICS.md,
   open defects B10 to B16 in BUGS.md. This is a stand-in until the learned
   controller of PLAN.md step 3: no real running yet (top speed about 2.5 m/s).
@@ -92,10 +97,10 @@
 - Net side and top walls now start 23 cm behind the goal line. Before, a ball
   passing just wide of a post or just over the bar bounced off an invisible
   wall back into play.
-- New `fmsim/referee.py`: read-only automatic referee. Goal, throw-in, corner,
+- New `fmclaude/referee.py`: read-only automatic referee. Goal, throw-in, corner,
   goal kick (whole ball over the line, ground or air), last touch from real
   contacts, clock, two halves, score, who restarts.
-- New `fmsim/restart.py`: the single, temporary function that puts a dead ball
+- New `fmclaude/restart.py`: the single, temporary function that puts a dead ball
   back on its spot.
 - Lab: score, clock and last decision on screen. Experiments 7 to 11 show
   goal, throw-in, corner, goal kick and a ball that stays on the line.

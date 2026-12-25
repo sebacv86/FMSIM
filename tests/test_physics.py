@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fmsim import ball as B, experiments as X          # noqa: E402
-from fmsim.world import World                          # noqa: E402
+from fmclaude import ball as B, experiments as X          # noqa: E402
+from fmclaude.world import World                          # noqa: E402
 
 
 def rebound(w, x, y, surface):
@@ -30,7 +30,7 @@ def test_rebound_on_turf():
 
 def test_rebound_on_rigid_steel():
     # Same contact settings as the goal frame, on a flat plate.
-    import fmsim.world as W
+    import fmclaude.world as W
     old = W.E_TURF, B.GRASS_DRAG
     W.E_TURF, B.GRASS_DRAG = W.E_POST, 0.0
     try:

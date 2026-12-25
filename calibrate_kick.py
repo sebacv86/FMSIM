@@ -1,4 +1,4 @@
-"""Measure what the simplified player's kick does and store it in fmsim/athlete.json.
+"""Measure what the simplified player's kick does and store it in fmclaude/athlete.json.
 
 For each foot speed: ball speed off the boot and how far the ball travels before
 it stops. `Athlete.kick_to` reads these tables to choose the swing. Run it again
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-from fmsim import athlete as A
-from fmsim import ball as B
-from fmsim.world import World
+from fmclaude import athlete as A
+from fmclaude import ball as B
+from fmclaude.world import World
 
 FILE = Path(A.__file__).with_name("athlete.json")
 

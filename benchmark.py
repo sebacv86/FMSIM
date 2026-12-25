@@ -1,9 +1,9 @@
 """Can this PC simulate 22 bodies in real time? Usage: python benchmark.py"""
 import time
 
-from fmsim import experiments as X
-from fmsim.balance import StandingBalance
-from fmsim.world import World
+from fmclaude import experiments as X
+from fmclaude.balance import StandingBalance
+from fmclaude.world import World
 
 THREADS = (0, 4)        # 0 = single thread
 
