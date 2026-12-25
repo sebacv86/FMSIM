@@ -1,4 +1,4 @@
-# Plan de FMSIM, simulador de fútbol
+# Plan de FMClaude, simulador de fútbol
 
 Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a Sebastian.
 
@@ -16,7 +16,7 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 
 - Física: MuJoCo. Jolt queda como alternativa si no alcanza el rendimiento.
 - Visual: visor de MuJoCo ahora, Godot 4 cuando los jugadores se muevan.
-- Movimiento: jugador simplificado (`fmsim/athlete.py`), sin IA y sin GPU alquilada. Decidido el 25/12/2026.
+- Movimiento: jugador simplificado (`fmclaude/athlete.py`), sin IA y sin GPU alquilada. Decidido el 25/12/2026.
 - Táctica: programada, con visión y tiempo de reacción limitados.
 - El partido se simula en vivo en la PC de Sebastian.
 - Atributos de 1 a 99: 1 es el profesional más bajo, 50 el promedio y 99 el más alto. En esta etapa, todos en 50.
@@ -43,11 +43,11 @@ No se alquila GPU (decisión de Sebastian, 25/12/2026). Todo corre en su PC.
 - **No se caen.** La cadera queda siempre derecha. Las caídas y los tropiezos habrá que modelarlos aparte.
 - **Botines sin agarre.** Los botines apoyan en el césped pero no empujan; las piernas siguen un patrón de pasos calculado para que el pie apoyado quede quieto.
 - **Lo que sigue siendo física pura:** la pelota, el aire, los piques, los choques entre cuerpos y la patada (la pierna golpea la pelota de verdad, con el mismo tope de fuerza en cada articulación).
-- El jugador anterior, que se equilibra solo (`fmsim/gait.py`, `fmsim/player.py`), queda guardado en los experimentos 15 a 17.
+- El jugador anterior, que se equilibra solo (`fmclaude/gait.py`, `fmclaude/player.py`), queda guardado en los experimentos 15 a 17.
 
 ## Excepciones provisorias (pendientes de eliminar)
 
-- **Colocar la pelota para reanudar.** Los jugadores todavía no van a buscar la pelota para reanudar, así que con el juego detenido el código pone la pelota en su lugar. Está en una sola función (`fmsim/restart.py`, `place_dead_ball`) y falla si la pelota está en juego. Se elimina cuando los jugadores puedan ir a buscarla (paso 3 o 4).
+- **Colocar la pelota para reanudar.** Los jugadores todavía no van a buscar la pelota para reanudar, así que con el juego detenido el código pone la pelota en su lugar. Está en una sola función (`fmclaude/restart.py`, `place_dead_ball`) y falla si la pelota está en juego. Se elimina cuando los jugadores puedan ir a buscarla (paso 3 o 4).
 - **Experimentos de laboratorio** que empujan o lanzan por código: ver B1, B2 y B3 en `BUGS.md`.
 
 ## A decidir por Sebastian

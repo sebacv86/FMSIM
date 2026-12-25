@@ -1,4 +1,4 @@
-"""Search for kick settings: cross-entropy search over the kick in `fmsim/gaits.json`.
+"""Search for kick settings: cross-entropy search over the kick in `fmclaude/gaits.json`.
 
 Not a test and not part of the simulator. Each candidate plays the whole
 sequence (walk to the ball, line up, swing) on three balls. Only the speed the
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-GAITS = Path(__file__).resolve().parent / "fmsim" / "gaits.json"
+GAITS = Path(__file__).resolve().parent / "fmclaude" / "gaits.json"
 
 KEYS = ["back_time", "hit_time", "back_hip", "back_knee", "hit_hip", "hit_knee", "hit_ankle", "gain", "bx", "by", "creep", "knee_at"]
 SIG = [0.03, 0.03, 0.15, 0.25, 0.2, 0.08, 0.12, 0.5, 0.05, 0.02, 0.04, 0.1]
@@ -26,12 +26,12 @@ CASES = (((1.3, -0.08), (14, 0)), ((1.4, 0.10), (14, 1)), ((1.0, -0.9), (10, -8)
 W = None
 def init():
     global W
-    from fmsim.world import World
+    from fmclaude.world import World
     W = World([dict(prefix="p_")], striker=False)
 def cost(args):
     x, target = args
     import mujoco
-    from fmsim.player import Player
+    from fmclaude.player import Player
     w = W; k = dict(zip(KEYS, x)); total = 0.0
     for ball, aim in CASES:
         mujoco.mj_resetData(w.model, w.data); w.controllers.clear()

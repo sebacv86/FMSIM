@@ -1,4 +1,4 @@
-# FMSIM: football match simulator, stage 1
+# FMClaude: football match simulator, stage 1
 
 Physics-first match engine. MuJoCo solves bodies and contacts; ball
 aerodynamics and turf drag are our own code.
@@ -16,15 +16,15 @@ Other systems: `pip install -r requirements.txt`, then `python lab.py`,
 
 | File | Purpose |
 |---|---|
-| `fmsim/ball.py` | Ball constants, drag, Magnus force, grass drag |
-| `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
-| `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
-| `fmsim/balance.py` | Hand-written standing balance (temporary) |
-| `fmsim/athlete.py`, `fmsim/athlete.json` | Simplified player: driven body, animated legs, real kick |
-| `fmsim/gait.py`, `fmsim/player.py`, `fmsim/gaits.json` | Earlier self-balancing player (kept for reference) |
-| `fmsim/referee.py` | Automatic referee: reads the simulation, never writes |
-| `fmsim/restart.py` | Temporary: puts a dead ball back on its spot |
-| `fmsim/experiments.py` | Lab experiments: six physics, five laws of the game, three movement |
+| `fmclaude/ball.py` | Ball constants, drag, Magnus force, grass drag |
+| `fmclaude/world.py` | Pitch, goals, contact settings, simulation step |
+| `fmclaude/humanoid.py` | Player body: segments, joints, torque limits |
+| `fmclaude/balance.py` | Hand-written standing balance (temporary) |
+| `fmclaude/athlete.py`, `fmclaude/athlete.json` | Simplified player: driven body, animated legs, real kick |
+| `fmclaude/gait.py`, `fmclaude/player.py`, `fmclaude/gaits.json` | Earlier self-balancing player (kept for reference) |
+| `fmclaude/referee.py` | Automatic referee: reads the simulation, never writes |
+| `fmclaude/restart.py` | Temporary: puts a dead ball back on its spot |
+| `fmclaude/experiments.py` | Lab experiments: six physics, five laws of the game, three movement |
 | `lab.py`, `render_video.py`, `benchmark.py`, `tune_gait.py`, `tune_kick.py` | Tools |
 | `AGENTS.md` | Working rules for AI agents and full layout |
 | `CHANGELOG.md`, `BUGS.md` | Version history and known defects |

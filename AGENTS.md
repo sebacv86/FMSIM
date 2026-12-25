@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Rules for any AI agent (Claude, ChatGPT/Codex) working on FMSIM, an 11 v 11
-football simulator where physics rules. FMSIM is independent of GBA3: never
+Rules for any AI agent (Claude, ChatGPT/Codex) working on FMClaude, an 11 v 11
+football simulator where physics rules. FMClaude is independent of GBA3: never
 copy code or rules from it.
 
 Read first: `PLAN.md` (golden rules and roadmap), `PHYSICS.md` (calibration
@@ -41,20 +41,20 @@ create `.venv` on first use.
 
 | Path | Purpose |
 |---|---|
-| `fmsim/ball.py` | Ball constants, drag, Magnus force, grass drag |
-| `fmsim/world.py` | Pitch, goals, contact settings, simulation step |
-| `fmsim/humanoid.py` | Player body: segments, joints, torque limits |
-| `fmsim/athlete.py` | Simplified player: driven body, animated legs, real kick. The one in use |
-| `fmsim/athlete.json` | Human limits and the measured kick tables |
+| `fmclaude/ball.py` | Ball constants, drag, Magnus force, grass drag |
+| `fmclaude/world.py` | Pitch, goals, contact settings, simulation step |
+| `fmclaude/humanoid.py` | Player body: segments, joints, torque limits |
+| `fmclaude/athlete.py` | Simplified player: driven body, animated legs, real kick. The one in use |
+| `fmclaude/athlete.json` | Human limits and the measured kick tables |
 | `calibrate_kick.py` | Measures the kick and rewrites the tables in `athlete.json` |
-| `fmsim/balance.py` | Hand-written standing balance (temporary) |
-| `fmsim/gait.py` | Earlier self-balancing controller (kept for reference, experiments 15 to 17) |
-| `fmsim/player.py` | Orders for the earlier controller |
-| `fmsim/gaits.json` | Tuned numbers for the gait and the kick (written by the tuners) |
-| `fmsim/referee.py` | Automatic referee: reads the simulation, never writes |
-| `fmsim/restart.py` | Temporary: puts a dead ball back on its spot |
-| `fmsim/experiments.py` | Lab experiments, shared by lab, video and tests |
-| `fmsim/draw.py` | Ball trails and light helper for the viewer |
+| `fmclaude/balance.py` | Hand-written standing balance (temporary) |
+| `fmclaude/gait.py` | Earlier self-balancing controller (kept for reference, experiments 15 to 17) |
+| `fmclaude/player.py` | Orders for the earlier controller |
+| `fmclaude/gaits.json` | Tuned numbers for the gait and the kick (written by the tuners) |
+| `fmclaude/referee.py` | Automatic referee: reads the simulation, never writes |
+| `fmclaude/restart.py` | Temporary: puts a dead ball back on its spot |
+| `fmclaude/experiments.py` | Lab experiments, shared by lab, video and tests |
+| `fmclaude/draw.py` | Ball trails and light helper for the viewer |
 | `lab.py` | Interactive lab (MuJoCo viewer) |
 | `render_video.py` | Renders every experiment to an mp4 |
 | `benchmark.py` | Real-time check with 22 bodies |

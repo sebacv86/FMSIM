@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fmsim import ball as B                     # noqa: E402
-from fmsim.athlete import LIMITS, Athlete       # noqa: E402
-from fmsim.world import World                   # noqa: E402
+from fmclaude import ball as B                     # noqa: E402
+from fmclaude.athlete import LIMITS, Athlete       # noqa: E402
+from fmclaude.world import World                   # noqa: E402
 
 
 def one_player(ball):
