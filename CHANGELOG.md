@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.1 - 2026-12-25 (branch `claude/jugador-mejoras`, not merged)
+
+- 22 simplified players now run faster than real time: 1.2 x measured (was
+  0.6 x). The controller does its sums with plain numbers and writes each
+  group of motors in one go. Behaviour is unchanged.
+- Passes stay low: the boot meets the ball nearer its centre. A 12 m pass
+  rises about 0.3 m (was 0.8 m).
+- The receiver gives way as the ball arrives, which takes the pace off it, so
+  it stays close. Four passes out of four in the drill.
+- Stronger swing: top ball speed 19 m/s (was 16). Above about 12 m/s the
+  result is still erratic (B20).
+
 ## 0.5.0 - 2026-12-25
 
 - Golden rule 3 changed by Sebastian: declared, minimal aids instead of none.
