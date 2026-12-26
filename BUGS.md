@@ -56,19 +56,23 @@ Open items only. Move an item to `CHANGELOG.md` when it is fixed.
 
 - **B17. Fixed in 0.5.1.** 22 simplified players moving: 1.2 x real time
   (was 0.6 x). Not measured with all 22 kicking or colliding.
-- **B18. Feet skate when running.** Mean speed of the supporting boot over the
-  turf at steady pace: 0.2 m/s walking, 1.0 m/s at 3.5 m/s, 2.7 m/s sprinting.
-  Cause (measured in 0.5.2): the hip motor is at its 260 N m limit 20 % of the
-  time walking and 67 % sprinting. Because the boots do not grip, the hip has
-  to sweep the supporting leg back by itself, where on real turf the ground
-  does it. Stiffer tracking (x2, x4), a tighter leg fold and a gentler swing
-  did not help. Likely fix: let the planted boot be held by the turf.
+- **B18. Feet skate when running. Much reduced in 0.5.4, not gone.** Mean
+  speed of the boot over the turf while it touches it, at steady pace:
+  0.17 m/s walking (was 0.2), 0.12 at 3.5 m/s (was 0.9), 0.35 at 5 m/s, 0.3 to
+  0.6 sprinting (was 2.3 to 2.8). Fix: the boots grip the turf and each one is
+  planted where it really lands. What is left comes from the landing: when
+  sprinting the hip motor is at its 260 N m limit 70 % of the time, the foot
+  arrives late and is stopped by the turf with a jolt (the body motors cancel
+  that jolt, in peaks far above the human limits for a few milliseconds).
+  The figure moves with small changes of pace (0.3 to 1.2 seen in trials).
 - **B19. Players cannot fall.** The pelvis is held upright. Trips, tackles and
   getting up are not modelled. Replaces B14 for this player.
-- **B20. Hard shots are erratic.** Up to about 12 m/s the ball does what was
-  asked. Above that the leg cannot follow its path: the same order can give 14
-  to 19 m/s and anything from a low drive to a 7 m lob. Top speed 19 m/s (a
-  real shot is 25 to 30). No control of height or spin.
+- **B20. Hard shots are erratic. Worse in 0.5.4.** Up to about 12 m/s the
+  ball does what was asked. Above that the leg cannot follow its path, and
+  since the boots grip (0.5.4) the kicking boot scuffs the turf and slows
+  down: asking for more gives 11 to 14 m/s, with one lucky setting at
+  17.7 m/s (was 14 to 19; a real shot is 25 to 30). No control of height or
+  spin.
 - **B21. Receiving is basic.** The receiver gives way to the ball and plays it
   once it rolls slower than 1 m/s: about 6 s per pass. 10 of 10 in one 60 s
   drill; other distances and angles not checked. No first-time pass, no

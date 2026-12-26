@@ -24,7 +24,7 @@ def test_sprints_brakes_and_stops_on_the_mark():
     top, low, push = 0.0, 1.0, 0.0
     while p.busy and w.data.time < 8:
         w.step(50)
-        push = max(push, float(np.hypot(*w.data.ctrl[p.ra[:2]])) / 75.0)
+        push = max(push, float(np.hypot(*p.push)))
         top = max(top, float(p.vel[0]))
         low = min(low, *(w.data.xpos[t][2] for t in toes))
     assert not p.busy and w.data.time < 5.5, "20 m should take under 5.5 s"

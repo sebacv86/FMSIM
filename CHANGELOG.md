@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.4 - 2026-12-25
+
+- Boots grip the turf. A running player's supporting foot now stays where it
+  lands: sliding went from 0.9 to 0.1 m/s at 3.5 m/s and from 2.3-2.8 to
+  0.3-0.6 m/s sprinting (B18). Each boot is planted at the spot where it
+  really touches down, and the legs carry half the body weight.
+- The grip of the boots counts as part of the ground push: body motors plus
+  boots together stay within the human limits. Sprint times are unchanged
+  (20 m in 4.9 s).
+- Worse: hard shots. Above 12 m/s the kicking boot now scuffs the turf and
+  loses speed (B20). Passes and the 12 m/s demo shot are unchanged.
+- Cost: 22 players moving run about 10 % slower than in 0.5.3.
+- `calibrate_kick.py` no longer stops at the limit stored by its last run.
+
 ## 0.5.3 - 2026-12-25
 
 - The project is now called FMClaude (was FMSIM). The Python package moved

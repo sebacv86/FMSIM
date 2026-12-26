@@ -41,6 +41,7 @@ def _solref(e):
 # Tangential part of the contact: grips within ~1 ms instead of the slow
 # default, so friction (not the solver) limits how the ball picks up spin.
 GRIP = 'solreffriction="0.002 1"'
+BOOT = 'condim="3" solref="0.004 1" friction="1 1"'     # boots of driven players on the turf
 
 
 def _line(x, y, hx, hy, yaw=0.0):
@@ -158,9 +159,8 @@ def build_xml(players=(), timestep=0.001, striker=True):
     goals, pairs = _goals()
     turf = (f'<pair geom1="ball" geom2="turf" condim="6" solref="{_solref(E_TURF)}" solimp="0.99 0.99 0.001" '
             f'{GRIP} friction="{MU_TURF} {MU_TURF} 0.004 {ROLLING} {ROLLING}"/>')
-    # Driven players are carried by their root motors: their boots rest on the
-    # turf without grip, so the legs can be animated without fighting it.
-    turf += "".join(f'<pair geom1="{p.get("prefix", "")}{g}" geom2="turf" condim="1" solref="0.004 1"/>'
+    # Driven players: the boots grip the turf, so a planted foot stays planted.
+    turf += "".join(f'<pair geom1="{p.get("prefix", "")}{g}" geom2="turf" {BOOT}/>'
                     for p in players if p.get("driven") for g in ("l_foot", "l_toes", "r_foot", "r_toes"))
     touch = "".join(
         f'<pair geom1="ball" geom2="{g}" condim="6" solref="{_solref(E_BODY)}" solimp="0.99 0.99 0.001" '
@@ -196,6 +196,16 @@ class World:
         self.data = mujoco.MjData(self.model)
         self.use_threads(threads)
         self.wind, self.air, self.controllers = wind, air, []
+        # Driven players: which player each boot belongs to, for `boot_grip`.
+        driven = [p.get("prefix", "") for p in players if p.get("driven")]
+        m = self.model
+        self._boot_of = np.full(m.ngeom, -1)
+        for i, prefix in enumerate(driven):
+            for g in ("l_foot", "l_toes", "r_foot", "r_toes"):
+                self._boot_of[m.geom(prefix + g).id] = i
+        self._driven = {prefix: i for i, prefix in enumerate(driven)}
+        self._turf = m.geom("turf").id if driven else -1
+        self._grip = (-1.0, None)
         # Who is who, for the referee: player prefix -> team. The mechanical
         # boot belongs to whichever team an experiment assigns to it.
         self.teams = {p.get("prefix", ""): p.get("team") for p in players}
@@ -256,6 +266,26 @@ class World:
     def ball_spin(self):
         """Angular velocity in world axes (rad/s)."""
         return self.data.xmat[self.ball_id].reshape(3, 3) @ self.data.qvel[self.bv + 3:self.bv + 6]
+
+    def boot_grip(self, prefix):
+        """Horizontal force (x, y) of the turf on the boots of driven player `prefix`.
+
+        Read from the contacts of the last step, once for all players.
+        """
+        d = self.data
+        if self._grip[0] != d.time:
+            out = np.zeros((len(self._driven), 2))
+            if d.ncon:
+                c = d.contact
+                who = np.where(c.geom1 == self._turf, self._boot_of[c.geom2], -1)
+                i = np.flatnonzero((who >= 0) & (c.dim >= 3) & (c.efc_address >= 0))
+                if len(i):
+                    f = d.efc_force[c.efc_address[i][:, None] + np.arange(3)]     # normal, two tangents
+                    fr = c.frame[i]
+                    for k in (0, 1):
+                        np.add.at(out[:, k], who[i], fr[:, k] * f[:, 0] + fr[:, 3 + k] * f[:, 1] + fr[:, 6 + k] * f[:, 2])
+            self._grip = (d.time, out.tolist())
+        return self._grip[1][self._driven[prefix]]
 
     def step(self, n=1):
         m, d = self.model, self.data
