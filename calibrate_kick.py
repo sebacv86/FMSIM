@@ -22,6 +22,7 @@ def measure(foot):
     w.place_ball((1.5, 0.3, B.RADIUS))
     p = A.Athlete(w, "p_")
     A.foot_speed = lambda v: foot
+    A.KICK["foot_max"] = 99.0                    # measure past the limit stored last time
     p.kick_to((60, 0.3), 10)
     top, seen = 0.0, False
     while w.data.time < 40:

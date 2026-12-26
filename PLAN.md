@@ -29,8 +29,8 @@ Documento común para Claude y ChatGPT. Si algo lo contradice, se le pregunta a 
 | 1. Pelota y cancha | Aire, efecto, pique, rodada, arcos, laboratorio | Coincide con datos reales | **Primera versión lista** |
 | 1b. Reglamento base | Líneas, goles, laterales, córners, saques, reloj, árbitro automático | Detecta bien cada caso | **Primera versión lista.** Faltan faltas, manos, tarjetas y offside |
 | 2. Cuerpo | Masas, articulaciones, choques, rendimiento con 22 | Tiempo real en la PC, sin clipping | **Prototipo listo. Medido en la PC: repartidos 1,3 a 1,5 x con control; los 22 chocando con control, justo en 1,0 x (no alcanza siempre)** |
-| 3. Moverse | Correr, frenar, girar, caer, levantarse | Se mueve natural y dentro de límites humanos | **Jugador simplificado listo: camina, trota y corre (hasta 7,5 m/s), frena y gira.** Falta: caídas y levantarse (no se caen nunca), y que los pies no patinen al correr rápido. 22 jugadores moviéndose: 1,2 x del tiempo real |
-| 4. Técnica | Conducir, controlar, pasar, patear, cabecear, con ambos pies | Lo logra solo por contacto | **Empezado: va a la pelota, patea y pasa con cualquiera de los dos pies, por contacto real y regulando la fuerza. Los pases van rasantes y el que recibe amortigua la pelota.** Falta: tiro fuerte y controlado (hoy hasta 19 m/s, y arriba de 12 sale irregular), elegir la altura, pase de primera, conducir, cabecear |
+| 3. Moverse | Correr, frenar, girar, caer, levantarse | Se mueve natural y dentro de límites humanos | **Jugador simplificado listo: camina, trota y corre (hasta 7,5 m/s), frena y gira.** Los botines agarran el pasto y el pie apoyado casi no patina (0,1 a 0,6 m/s; antes hasta 2,8). Falta: caídas y levantarse (no se caen nunca). 22 jugadores moviéndose: cerca de 1,1 x del tiempo real (10 % más lento que antes) |
+| 4. Técnica | Conducir, controlar, pasar, patear, cabecear, con ambos pies | Lo logra solo por contacto | **Empezado: va a la pelota, patea y pasa con cualquiera de los dos pies, por contacto real y regulando la fuerza. Los pases van rasantes y el que recibe amortigua la pelota.** Falta: tiro fuerte y controlado (hoy sale bien hasta 12 m/s; más fuerte sale irregular, porque el botín roza el pasto), elegir la altura, pase de primera, conducir, cabecear |
 | 5. Duelos y arquero | 1v1 con faltas y laterales, quite, carga, atajadas | Los choques se ven reales | Pendiente |
 | 6. Equipo | 3v3, 5v5, 11v11, offside, posiciones | Juegan a ganar | Pendiente |
 | 7. Partido completo | 90 minutos, tarjetas, cansancio | Estadísticas de fútbol real | Pendiente |
@@ -39,9 +39,9 @@ No se alquila GPU (decisión de Sebastian, 25/12/2026). Todo corre en su PC.
 
 ## Jugador simplificado (ayudas declaradas)
 
-- **Empuje del suelo.** Cuatro motores mueven la cadera (adelante, al costado, arriba y giro). Reemplazan el empuje de los pies contra el piso. Tienen tope: acelerar 6 m/s², frenar 6 m/s², doblar 5,5 m/s², velocidad máxima 7,5 m/s (menos de costado y hacia atrás). Son primeras estimaciones, sin fuente verificada.
+- **Empuje del suelo.** Cuatro motores mueven la cadera (adelante, al costado, arriba y giro). Completan el empuje de los pies contra el piso: motores más botines, sumados, respetan el tope. Tienen tope: acelerar 6 m/s², frenar 6 m/s², doblar 5,5 m/s², velocidad máxima 7,5 m/s (menos de costado y hacia atrás). Son primeras estimaciones, sin fuente verificada.
 - **No se caen.** La cadera queda siempre derecha. Las caídas y los tropiezos habrá que modelarlos aparte.
-- **Botines sin agarre.** Los botines apoyan en el césped pero no empujan; las piernas siguen un patrón de pasos calculado para que el pie apoyado quede quieto.
+- **Botines con agarre (desde 0.5.4).** Los botines agarran el pasto de verdad. Las piernas siguen un patrón de pasos calculado y cada pie queda clavado donde cae. Las piernas cargan la mitad del peso; la otra mitad la sostiene el motor de la cadera.
 - **Lo que sigue siendo física pura:** la pelota, el aire, los piques, los choques entre cuerpos y la patada (la pierna golpea la pelota de verdad, con el mismo tope de fuerza en cada articulación).
 - El jugador anterior, que se equilibra solo (`fmclaude/gait.py`, `fmclaude/player.py`), queda guardado en los experimentos 15 a 17.
 

@@ -8,8 +8,10 @@ What is physics and what is not (golden rule 3, as changed in version 0.5.0):
   The player cannot fall; falls are not modelled yet.
 * Legs, arms and trunk are still real segments moved by their own joint
   motors, within the same peak torques as before. They follow a stepping
-  pattern computed here (feet planted on the turf while they carry the body),
-  so the boots do not slide. The boots rest on the turf without grip.
+  pattern computed here: each boot is planted where it lands and stays there
+  while it carries the body. The boots grip the turf and carry half the
+  weight. Their grip counts as part of the push: motors plus boots together
+  stay within the human limits.
 * The ball is untouched: a kick is the leg swinging into it. Ball speed comes
   out of that contact; `kick_to` only chooses how fast the foot travels.
 
@@ -34,6 +36,8 @@ HIP_Y, HIP_DROP = 0.09, 0.04
 STAND_Z = 0.97              # pelvis height with straight legs
 LEG = ("hip_x", "hip_z", "hip_y", "knee", "ankle_y", "ankle_x", "toe")
 LEG_GAIN = [DRIVEN[n] for n in LEG]
+PRESS = 0.03                # the supporting boot is pushed this far into the turf, to load it
+CARRY = 0.5                 # share of the body weight left to the legs
 EVERY = 4                   # the controller thinks once every this many physics steps
 
 
@@ -72,7 +76,8 @@ class Athlete:
             js = [m.joint(prefix + n + j) for j in LEG]
             self.legs.append(dict(q=[j.qposadr[0] for j in js], v=[j.dofadr[0] for j in js],
                                   a=[m.actuator(prefix + n + j).id for j in LEG], last=None,
-                                  stance=True, J=None, yaw0=0.0, s=0.0, p0=None, h0=0.0, due=0))
+                                  toe=m.body(prefix + n + "toes").id,
+                                  stance=True, down=False, J=None, yaw0=0.0, s=0.0, p0=None, h0=0.0, due=0))
         self.upper = [m.actuator(prefix + n).id for n in (
             "lumbar_y", "lumbar_x", "thorax_z", "neck_z", "l_shoulder_y", "r_shoulder_y",
             "l_shoulder_x", "r_shoulder_x", "l_elbow", "r_elbow")]
@@ -85,6 +90,7 @@ class Athlete:
         self.kick = None                    # state of a kick in progress
         self.kicks = 0
         self._acc = (0.0, 0.0)
+        self.push = (0.0, 0.0)
         self._n, self.dt = 0, EVERY * m.opt.timestep
         world.controllers.append(self)
 
@@ -191,6 +197,7 @@ class Athlete:
             k = math.hypot(ax, ay)
             if k > Lm["accel"]:
                 ax, ay = ax * Lm["accel"] / k, ay * Lm["accel"] / k
+        self.push = (ax, ay)                        # net ground push asked for, per kg
         f = min(1.0, dt / 0.05)                     # smoothed, for the lean of the trunk
         self._acc = (self._acc[0] + (ax - self._acc[0]) * f, self._acc[1] + (ay - self._acc[1]) * f)
         # Facing: where asked, or along the run when moving fast.
@@ -208,8 +215,11 @@ class Athlete:
         if self.kick is not None:
             z_ref = STAND_Z - 0.005
         z = d.qpos[self.rq[2]] + self.z0
-        lift = MASS * (9.81 + 500 * (z_ref - z) - 40 * d.qvel[self.rv[2]])
-        d.ctrl[self.ra] = (MASS * ax, MASS * ay, lift, turn)
+        lift = MASS * (9.81 * (1 - CARRY) + 500 * (z_ref - z) - 40 * d.qvel[self.rv[2]])
+        # The boots grip the turf, so they push the body too. The motors give
+        # only what is missing: motors plus boots add up to the push asked for.
+        gx, gy = self.world.boot_grip(self.prefix)
+        d.ctrl[self.ra] = (MASS * ax - gx, MASS * ay - gy, lift, turn)
 
     @staticmethod
     def _duty(sp):
@@ -254,10 +264,14 @@ class Athlete:
                 self._leg_ctrl(d, g, leg_angles(*tgt, 0.0), 0.0, gain)
                 continue
             if g["stance"]:
+                if not g["down"]:                   # planted where the boot really lands
+                    tp = d.xpos[g["toe"]]
+                    if tp[2] < TOE_Z + 0.006:
+                        g["down"], g["J"] = True, (float(tp[0]), float(tp[1]))
                 rx, ry = g["J"][0] - hx, g["J"][1] - hy
                 rel = (c * rx + s * ry, -s * rx + c * ry)
                 heel = _clip(-(rel[0] - 0.08) * 2.4, 0.0, 1.0)
-                tz = TOE_Z - hz
+                tz = TOE_Z - PRESS - hz
                 ca, sa = math.cos(heel), math.sin(heel)
                 far = math.hypot(rel[0] - AX * ca + AZ * sa, rel[1], tz + AX * sa + AZ * ca) > 2 * L + 0.01
                 other = self.legs[1 - i]
@@ -286,7 +300,8 @@ class Athlete:
             t_sw = (1 - duty) / stride if moving else 0.28
             g["s"] = min(1.0, g["s"] + dt / t_sw)
             u = g["s"]
-            mx, my = -0.4 * vl[0] * t_sw, -0.4 * vl[1] * t_sw
+            k = -_clip(1.0 - 0.12 * (sp - 1.5), 0.5, 1.0) * t_sw       # a longer trailing leg when running
+            mx, my = k * vl[0], k * vl[1]
             h00, h10 = 2 * u**3 - 3 * u**2 + 1, u**3 - 2 * u**2 + u
             h01, h11 = -2 * u**3 + 3 * u**2, u**3 - u**2
             p0 = g["p0"]
@@ -296,6 +311,7 @@ class Athlete:
             self._leg_ctrl(d, g, leg_angles(p[0], p[1], TOE_Z + up - hz, heel), 0.0)
             if u >= 1.0:
                 g["stance"], g["yaw0"] = True, yaw
+                g["down"] = False
                 g["J"] = (hx + c * home[0] - s * home[1], hy + s * home[0] + c * home[1])
         self._upper(d, sp, vl, c, s)
 

@@ -141,11 +141,13 @@ players, flight phase. At 2.5 m/s this is a jog, not running.
    ACM Transactions on Graphics 26(3), 2007. Method only, written from memory
    of the paper; no code was copied.
 
-## Simplified player (version 0.5.0)
+## Simplified player (version 0.5.0, boots grip since 0.5.4)
 
 Not physics: the pelvis is moved by four motors that replace the push of the
-ground, the pelvis cannot tilt, and the boots do not grip the turf. Physics:
-segment masses, joint torque limits, body-to-body and boot-to-ball contacts.
+ground, and the pelvis cannot tilt. Physics: segment masses, joint torque
+limits, body-to-body and boot-to-ball contacts, and (since 0.5.4) the grip of
+the boots on the turf. The motors give the push asked for minus what the boots
+already give, so the total stays within the limits below.
 
 | Quantity | Value | Origin |
 |---|---|---|
@@ -155,8 +157,11 @@ segment masses, joint torque limits, body-to-body and boot-to-ball contacts.
 | Turning rate | 7 rad/s standing, 40 % of that at top speed | estimate |
 | Sideways and backwards top speed | down to 50 % | estimate |
 | Step rate | 1.6 + 0.35 v steps/s | estimate |
-| 20 m from rest | 4.9 s (measured) | |
+| Boot on turf | friction 1.0, no rolling or spin friction | estimate |
+| Weight on the legs | half; the lift motor carries the rest | choice, not physics |
+| Supporting boot sliding | 0.17 / 0.12 / 0.35 / 0.3-0.6 m/s at 1.4 / 3.5 / 5 / 7.5 m/s (measured, 0.5.4) | |
+| 20 m from rest | 4.9 s (measured, 0.5.4) | |
 | Kick: ball speed / foot speed | 1.2 to 1.4 up to 9 m/s foot speed (measured, 0.5.1) | |
-| Kick: top ball speed | 19.2 m/s, travels 47 m (measured, 0.5.1); erratic above 12 m/s | |
-| 22 players moving | 1.2 x real time (measured, 0.5.1) | |
+| Kick: top ball speed | 17.7 m/s, travels 42 m (measured, 0.5.4; was 19.2); erratic above 12 m/s | |
+| 22 players moving | 1.2 x real time (measured idle, 0.5.1); about 10 % slower in 0.5.4 (measured on a busy PC, side by side) | |
 | Kick: direction error | under 1 degree from rest (measured, 6 kicks) | |
